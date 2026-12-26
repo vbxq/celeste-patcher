@@ -8,3 +8,5 @@ local.properties
 *.iml
 release/
 !rain-src/scripts/build/
+google-services.json
+*service-account*.json

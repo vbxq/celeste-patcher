@@ -24,6 +24,8 @@ android {
         buildConfigField("boolean", "GIT_LOCAL_COMMITS", "${hasLocalCommits()}")
         buildConfigField("boolean", "GIT_LOCAL_CHANGES", "${hasLocalChanges()}")
 
+        for ((name, value) in firebaseWords()) buildConfigField("String", name, "\"$value\"")
+
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
@@ -166,4 +168,23 @@ fun exec(vararg command: String): String? {
         e.printStackTrace()
         null
     }
+}
+
+// app/google-services.json is Google's own file for Celeste's Firebase project (README, "Notifications"), never committed
+fun firebaseWords(): Map<String, String> {
+    val file = project.file("google-services.json")
+    val root = if (file.exists()) groovy.json.JsonSlurper().parse(file) as Map<*, *> else emptyMap<Any, Any>()
+    fun Map<*, *>.child(key: String) = this[key] as? Map<*, *> ?: emptyMap<Any, Any>()
+    val info = root.child("project_info")
+    val client = (root["client"] as? List<*>)?.firstOrNull() as? Map<*, *> ?: emptyMap<Any, Any>()
+    val key = (client["api_key"] as? List<*>)?.firstOrNull() as? Map<*, *> ?: emptyMap<Any, Any>()
+    fun word(from: Map<*, *>, name: String) = from[name] as? String ?: ""
+    return mapOf(
+        "FIREBASE_PROJECT_ID" to word(info, "project_id"),
+        "FIREBASE_SENDER_ID" to word(info, "project_number"),
+        "FIREBASE_APP_ID" to word(client.child("client_info"), "mobilesdk_app_id"),
+        "FIREBASE_API_KEY" to word(key, "current_key"),
+        "FIREBASE_STORAGE_BUCKET" to word(info, "storage_bucket"),
+        "FIREBASE_DATABASE_URL" to word(info, "firebase_url"),
+    )
 }
