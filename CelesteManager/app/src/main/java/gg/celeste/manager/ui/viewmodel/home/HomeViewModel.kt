@@ -13,7 +13,6 @@ import androidx.paging.PagingConfig
 import androidx.paging.cachedIn
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import gg.celeste.manager.BuildConfig
 import gg.celeste.manager.domain.manager.DownloadManager
 import gg.celeste.manager.domain.manager.InstallManager
 import gg.celeste.manager.domain.manager.InstallMethod
@@ -28,17 +27,12 @@ import gg.celeste.manager.network.utils.dataOrNull
 import gg.celeste.manager.network.utils.ifSuccessful
 import gg.celeste.manager.utils.DiscordVersion
 import gg.celeste.manager.utils.isMiui
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
-
-// help me
-fun versionStringToCode(version: String): Int {
-    val parts = version.split('.').mapNotNull { it.toIntOrNull() }
-    val major = parts.getOrNull(0) ?: 0
-    val minor = parts.getOrNull(1) ?: 0
-    val patch = parts.getOrNull(2) ?: 0
-    return major * 10000 + minor * 100 + patch
-}
+import java.security.DigestInputStream
+import java.security.MessageDigest
 
 class HomeViewModel(
     private val repo: RestRepository,
@@ -116,16 +110,9 @@ class HomeViewModel(
 
     private fun checkForUpdate() {
         screenModelScope.launch {
-            release = repo.getLatestRelease("celeste-gg/CelesteManager").dataOrNull
-//            release?.let {
-//                val cleanTag = it.tagName.removePrefix("v")
-//                val tagCode = versionStringToCode(cleanTag)
-//                showUpdateDialog = tagCode > BuildConfig.VERSION_CODE
-//            }
-            release?.let {
-                showUpdateDialog = it.tagName.toInt() > BuildConfig.VERSION_CODE
-            }
             repo.getLatestRelease("vbxq/celeste-patcher").ifSuccessful {
+                release = it
+                showUpdateDialog = it.hasOtherManager(withContext(Dispatchers.IO) { ownSha256() })
                 if (prefs.moduleVersion != it.tagName) {
                     prefs.moduleVersion = it.tagName
                     val module = File(cacheDir, "xposed.apk")
@@ -133,6 +120,15 @@ class HomeViewModel(
                 }
             }
         }
+    }
+
+    private fun ownSha256(): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        DigestInputStream(File(context.applicationInfo.sourceDir).inputStream(), digest).use {
+            val buffer = ByteArray(1 shl 16)
+            while (it.read(buffer) >= 0) Unit
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     fun downloadAndInstallUpdate() {
