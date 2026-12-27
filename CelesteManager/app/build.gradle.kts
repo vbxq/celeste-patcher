@@ -132,6 +132,8 @@ dependencies {
             type = "aar"
         }
     }
+
+    testImplementation("junit:junit:4.13.2")
 }
 
 fun getCurrentBranch(): String? =
