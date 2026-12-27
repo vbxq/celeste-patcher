@@ -149,14 +149,15 @@ function onModuleRequire(moduleExports: any, id: Metro.ModuleID) {
     }
 
     try {
+        // the first that is found counts: discord.gg is in gateway.discord.gg
         const _exactRewrites: [string, string][] = [
-            ["discord.com", "alpha.celeste.gg"],
-            ["discord.gg", "alpha.celeste.gg"],
             ["gateway.discord.gg", "alpha-gateway.celeste.gg"],
             ["cdn.discordapp.com", "cdn.celeste.gg"],
             ["cdn.discord.com", "cdn.celeste.gg"],
             ["media.discordapp.net", "media.celeste.gg"],
-            ["discordapp.com", "alpha.celeste.gg"],
+            ["discordapp.com", "celeste.gg"],
+            ["discord.com", "celeste.gg"],
+            ["discord.gg", "celeste.gg"],
         ];
         const _rewrite = (obj: any) => {
             if (!obj || typeof obj !== "object") return;

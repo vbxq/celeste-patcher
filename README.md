@@ -10,7 +10,7 @@ At runtime, CelesteXposed hooks `okhttp3.HttpUrl`
 
 | Original | Redirected to |
 |----------|---------------|
-| `discord.com` | `alpha.celeste.gg` |
+| `discord.com` | `celeste.gg` |
 | `gateway.discord.gg` | `alpha-gateway.celeste.gg` |
 | `cdn.discordapp.com` | `cdn.celeste.gg` |
 | `media.discordapp.net` | `media.celeste.gg` |
@@ -105,7 +105,7 @@ Discord 352+ ships R8-obfuscated (no `okhttp3.HttpUrl`, no `ReactActivity`, no n
 
 CelesteManager only offers the newest Discord stable it was validated against (`DiscordVersion.Type.STABLE.maxValidatedVersionCode`, currently 354.12). After checking a newer build on a device, bump that value and `supportedVersionsAndroid` in `rain-src/scripts/build.mjs`.
 
-To test against a local stack, root a test device and drop `files/pyoncord/celeste_target_override.json` in the app data dir, e.g. `{"alpha.celeste.gg": "http://10.0.2.2:5002", "alpha-gateway.celeste.gg": "http://10.0.2.2:5001"}`. Without that file nothing changes.
+To test against a local stack, root a test device and drop `files/pyoncord/celeste_target_override.json` in the app data dir, e.g. `{"celeste.gg": "http://10.0.2.2:5002", "alpha-gateway.celeste.gg": "http://10.0.2.2:5001"}`. Without that file nothing changes.
 
 To confirm a build still redirects, watch logcat:
 

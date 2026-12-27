@@ -8,20 +8,23 @@ import gg.celeste.xposed.Utils.Log
 
 object NetworkRedirectModule : Module() {
 
+    // the site's name. alpha.celeste.gg, the one before, answers the apps installed with it for as long as there are any
+    private const val SITE = "celeste.gg"
+
     private val HOST_MAP = mapOf(
-        "discord.com" to "alpha.celeste.gg",
+        "discord.com" to SITE,
         "latency.discord.gg" to "latency.celeste.gg",
-        "ptb.discord.com" to "alpha.celeste.gg",
-        "canary.discord.com" to "alpha.celeste.gg",
-        "www.discord.com" to "alpha.celeste.gg",
+        "ptb.discord.com" to SITE,
+        "canary.discord.com" to SITE,
+        "www.discord.com" to SITE,
         "gateway.discord.gg" to "alpha-gateway.celeste.gg",
         "cdn.discordapp.com" to "cdn.celeste.gg",
         "cdn.discord.com" to "cdn.celeste.gg",
         "media.discordapp.net" to "media.celeste.gg",
-        "discordapp.com" to "alpha.celeste.gg",
-        "status.discord.com" to "alpha.celeste.gg",
-        "discord.gg" to "alpha.celeste.gg",
-    )
+        "discordapp.com" to SITE,
+        "status.discord.com" to SITE,
+        "discord.gg" to SITE,
+    ).entries.sortedByDescending { it.key.length } // discord.com is in ptb.discord.com: the whole name first
 
     private val CDN_HOSTS = setOf(
         "cdn.discordapp.com", "cdn.discord.com",
@@ -72,7 +75,7 @@ object NetworkRedirectModule : Module() {
         return result
     }
 
-    // debug only, never shipped: lets a test device point the app at a local stack, e.g. {"alpha.celeste.gg": "http://10.0.2.2:5002"}
+    // debug only, never shipped: lets a test device point the app at a local stack, e.g. {"celeste.gg": "http://10.0.2.2:5002"}
     private var targetOverride: Map<String, String> = emptyMap()
 
     private fun loadTargetOverride(dataDir: String) {
