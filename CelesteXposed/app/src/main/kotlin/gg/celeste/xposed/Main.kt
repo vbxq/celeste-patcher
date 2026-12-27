@@ -37,6 +37,7 @@ class Main : Module(), IXposedHookLoadPackage, IXposedHookZygoteInit {
     private var hooked = false
     private val modules = mutableListOf(
         NetworkRedirectModule,
+        LinksModule,
         HookScriptLoaderModule,
         BridgeModule,
         AdditionalBridgeMethodsModule,

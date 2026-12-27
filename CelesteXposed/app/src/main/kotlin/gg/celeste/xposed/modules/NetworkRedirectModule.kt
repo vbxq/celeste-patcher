@@ -10,7 +10,6 @@ object NetworkRedirectModule : Module() {
 
     private val HOST_MAP = mapOf(
         "discord.com" to "alpha.celeste.gg",
-        "latency.discord.gg" to "latency.celeste.gg",
         "ptb.discord.com" to "alpha.celeste.gg",
         "canary.discord.com" to "alpha.celeste.gg",
         "www.discord.com" to "alpha.celeste.gg",
@@ -22,6 +21,13 @@ object NetworkRedirectModule : Module() {
         "status.discord.com" to "alpha.celeste.gg",
         "discord.gg" to "alpha.celeste.gg",
     )
+
+    private val HOST_IN_URL = Regex("((?:https?|wss?)://)([A-Za-z0-9.-]+)")
+
+    // the links the app makes itself; what people wrote is copied as they wrote it
+    private val OWN_LINK = Regex("https://(?:(?:ptb|canary)\\.)?discord\\.com/(?:channels|events|template|invite)/\\S+")
+
+    private fun rewriteOwnLink(text: String): String = if (OWN_LINK.matches(text)) rewriteUrl(text) else text
 
     private val CDN_HOSTS = setOf(
         "cdn.discordapp.com", "cdn.discord.com",
@@ -60,11 +66,9 @@ object NetworkRedirectModule : Module() {
     private fun rewriteUrl(url: String): String {
         if (isCdnAssetBypass(url)) return url
         if (isRemoteAuthHandoff(url)) return url
-        var result = url
-        for ((from, to) in HOST_MAP) {
-            if (result.contains(from)) {
-                result = result.replace(from, to)
-            }
+        // whole host names only: support.discord.com and the like are not ours to answer
+        var result = HOST_IN_URL.replace(url) { m ->
+            HOST_MAP[m.groupValues[2].lowercase()]?.let { m.groupValues[1] + it } ?: m.value
         }
         for ((host, base) in targetOverride) {
             result = result.replace("https://$host", base).replace("http://$host", base)
@@ -102,6 +106,7 @@ object NetworkRedirectModule : Module() {
         hookNetworkingModule(classLoader)
         hookClipboard()
         hookShareIntent()
+        hookLookups()
     } }
 
     private fun hookHttpUrlConstructor(classLoader: ClassLoader) {
@@ -219,6 +224,19 @@ object NetworkRedirectModule : Module() {
         }
     }
 
+    // the app warms up the name discord.com and calls an advertising tracker at each start
+    private fun hookLookups() {
+        XposedBridge.hookMethod(java.net.InetAddress::class.java.getDeclaredMethod("getAllByName", String::class.java), object : XC_MethodHook() {
+            override fun beforeHookedMethod(param: MethodHookParam) {
+                val host = (param.args[0] as? String)?.lowercase() ?: return
+                if (TRACKERS.any { host == it || host.endsWith(".$it") }) param.throwable = java.net.UnknownHostException(host)
+                else if (host == "discord.com") param.args[0] = HOST_MAP.getValue(host)
+            }
+        })
+    }
+
+    private val TRACKERS = listOf("appsflyersdk.com", "appsflyer.com")
+
     private fun hookClipboard() {
         try {
             val clipDataClass = android.content.ClipData::class.java
@@ -228,7 +246,7 @@ object NetworkRedirectModule : Module() {
             XposedBridge.hookMethod(newPlainTextMethod, object : XC_MethodHook() {
                 override fun beforeHookedMethod(param: MethodHookParam) {
                     val text = param.args[1]?.toString() ?: return
-                    val rewritten = rewriteUrl(text)
+                    val rewritten = rewriteOwnLink(text)
                     if (rewritten != text) {
                         param.args[1] = rewritten
                         Log.i("Clipboard: $text -> $rewritten")
@@ -252,7 +270,7 @@ object NetworkRedirectModule : Module() {
                     val key = param.args[0] as? String ?: return
                     if (key != android.content.Intent.EXTRA_TEXT) return
                     val text = param.args[1] as? String ?: return
-                    val rewritten = rewriteUrl(text)
+                    val rewritten = rewriteOwnLink(text)
                     if (rewritten != text) {
                         param.args[1] = rewritten
                         Log.i("Share intent: $text -> $rewritten")

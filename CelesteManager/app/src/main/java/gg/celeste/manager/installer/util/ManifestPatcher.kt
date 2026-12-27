@@ -129,9 +129,11 @@ object ManifestPatcher {
                                     val visitor = super.child(ns, name)
 
                                     return when (name) {
-                                        "activity" -> ReplaceAttrsVisitor(
-                                            visitor,
-                                            mapOf("label" to appName)
+                                        "activity", "activity-alias" -> LinkHostsVisitor(
+                                            ReplaceAttrsVisitor(
+                                                visitor,
+                                                if (name == "activity") mapOf("label" to appName) else emptyMap()
+                                            )
                                         )
 
                                         "provider" -> object : NodeVisitor(visitor) {
@@ -217,6 +219,20 @@ object ManifestPatcher {
         )
 
         return writer.toByteArray()
+    }
+
+    /** the links the app opens are Celeste's: a host of Discord's in an intent filter becomes ours */
+    private class LinkHostsVisitor(nv: NodeVisitor) : NodeVisitor(nv) {
+        override fun child(ns: String?, name: String?): NodeVisitor = LinkHostsVisitor(super.child(ns, name))
+
+        override fun attr(ns: String?, name: String?, resourceId: Int, type: Int, value: Any?) =
+            super.attr(ns, name, resourceId, type, if (name == "host" && value is String) linkHost(value) else value)
+    }
+
+    fun linkHost(host: String): String = when (host) {
+        "*.discord.com", "l.discord.com" -> "alpha.celeste.gg"
+        "discord.com", "discord.gg", "discord.new", "discord.gift", "discordapp.onelink.me" -> "celeste.gg"
+        else -> host
     }
 
     private open class ReplaceAttrsVisitor(
