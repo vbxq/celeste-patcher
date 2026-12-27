@@ -118,10 +118,10 @@ Making the project, once, in a browser:
 2. "Create a project", name it `celeste`, say no to Google Analytics, "Create". It is free, no card is asked.
 3. On the project's page press the Android icon ("Add app").
 4. "Android package name": `gg.celeste.app` exactly. Leave the other two fields empty. "Register app".
-5. "Download google-services.json": **this is the first file to give us.** Then "Next" until the end; nothing else there is needed.
+5. "Download google-services.json" and put it in `CelesteManager/app/`. Then "Next" until the end; nothing else there is needed.
 6. The gear beside "Project overview", "Project settings", tab "Cloud Messaging": "Firebase Cloud Messaging API (V1)" must say "Enabled". If not, the three dots beside it open the page with the "Enable" button.
 7. Tab "Service accounts", button "Generate new private key", "Generate key".
-8. The file that downloads (`celeste-...-firebase-adminsdk-....json`) is **the second file, and a secret**: with it anybody can send notifications to every phone. Hand it over as you do the other keys, never by chat or mail, then delete it from the downloads.
+8. The file that downloads (`celeste-...-firebase-adminsdk-....json`) is **a secret**: with it anybody can send notifications to every phone. It goes to the server only, never into this repository.
 9. Before the public opening: https://console.cloud.google.com, "IAM & Admin", "Quotas", "Send requests per minute": 600 000 a minute is the start, a raise is asked there and takes days.
 
 Somebody who changed the package name in CelesteManager's settings gets notifications all the same: Google checks the project, not the name (to be tried on a phone).
