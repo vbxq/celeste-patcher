@@ -25,6 +25,9 @@ class PicturesStep : Step() {
     // our own compiled drawables: they only name android's attributes, so they mean the same in any apk
     private val drawings = mapOf(
         "res/drawable/ic_notification_24dp.xml" to R.drawable.celeste_notice,
+        "res/drawable/ic_notification_message_24dp.xml" to R.drawable.celeste_notice_message,
+        "res/drawable/ic_notification_call_24dp.xml" to R.drawable.celeste_notice_call,
+        "res/drawable/ic_notification_friends_24dp.xml" to R.drawable.celeste_notice_friends,
         "res/drawable/brand_dark_foreground.xml" to R.drawable.celeste_icon_layer,
     )
 

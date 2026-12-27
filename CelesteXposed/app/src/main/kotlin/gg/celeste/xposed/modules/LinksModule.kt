@@ -14,7 +14,7 @@ import gg.celeste.xposed.Utils.Log
 /** a link of Celeste that android gives to the app: an invitation, a place inside the app, or a page that belongs to the browser */
 object LinksModule : Module() {
     private val HOSTS = setOf("celeste.gg", "www.celeste.gg", "alpha.celeste.gg")
-    private val PAGES = setOf("terms", "privacy", "guidelines", "rules", "download", "developers", "admin", "status", "blog", "safety", "company", "discovery", "register")
+    private val PAGES = setOf("terms", "privacy", "guidelines", "rules", "download", "developers", "admin", "status", "blog", "safety", "company", "discovery", "register", "help", "tos", "arrive", "leave", "widget", "popout", "account-standing", "forgot")
     private val INSIDE = setOf("channels", "template", "events", "users", "gifts", "login", "ra", "oauth2", "activities", "settings", "shop", "quests", "verify", "reset", "connections")
 
     /** the address the app understands, or null when the page is not for the app */
