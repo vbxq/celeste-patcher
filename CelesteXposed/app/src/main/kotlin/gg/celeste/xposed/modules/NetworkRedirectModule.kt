@@ -17,6 +17,7 @@ object NetworkRedirectModule : Module() {
         "cdn.discordapp.com" to "cdn.celeste.gg",
         "cdn.discord.com" to "cdn.celeste.gg",
         "media.discordapp.net" to "media.celeste.gg",
+        "images.discordapp.net" to "media.celeste.gg",
         "discordapp.com" to "alpha.celeste.gg",
         "status.discord.com" to "alpha.celeste.gg",
         "discord.gg" to "alpha.celeste.gg",
@@ -34,21 +35,27 @@ object NetworkRedirectModule : Module() {
         "media.discordapp.net", "images.discordapp.net",
     )
 
-    private val CDN_BYPASS_PATHS = listOf(
-        "/assets/", "/detectables/", "/changelogs/", "/badge-icons/",
-        "/discovery-splashes/", "/hot-spots/", "/embed/",
-        "/avatar-decoration-presets/", "/clyde-ai/", "/quests/",
-        "/build_overrides/", "/streamer-mode-blocked-words/", "/app-assets/",
-        "/app-icons/", "/bad-domains/", "/media/v1/collectibles-shop/",
+    // Discord's own files: our media host keeps them at the paths of Discord's cdn
+    private val CATALOGUE = listOf(
+        "/app-assets/", "/app-icons/", "/assets/", "/avatar-decoration-presets/",
+        "/bad-domains/", "/detectables/", "/embed/", "/media/",
     )
 
-    private fun isCdnAssetBypass(url: String): Boolean {
-        val uri = runCatching { android.net.Uri.parse(url) }.getOrNull() ?: return false
-        val host = uri.host?.lowercase() ?: return false
-        if (host !in CDN_HOSTS) return false
-        val path = uri.path ?: return false
-        return CDN_BYPASS_PATHS.any { path.startsWith(it) }
+    // the picture of an application made on Celeste is an upload: it stays at our cdn
+    private val OWN_APPLICATION = Regex("^/app-icons/\\d+/c_")
+
+    private fun catalogueUrl(url: String): String? {
+        val uri = runCatching { android.net.Uri.parse(url) }.getOrNull() ?: return null
+        val host = uri.host?.lowercase() ?: return null
+        if (host !in CDN_HOSTS) return null
+        val path = uri.encodedPath ?: return null
+        if (CATALOGUE.none { path.startsWith(it) } || OWN_APPLICATION.containsMatchIn(path)) return null
+        return uri.buildUpon().encodedAuthority("media.celeste.gg").build().toString()
     }
+
+    // what somebody put at Discord is only there: a link to it leads where its writer said
+    private fun isOfSomebodyAtDiscord(url: String): Boolean =
+        Regex("^https?://(?:cdn\\.discord(?:app)?\\.com|(?:media|images)\\.discordapp\\.net)/(?:attachments|ephemeral-attachments|external)/").containsMatchIn(url)
 
     private fun isHostOnlyCdn(url: String): Boolean {
         val uri = runCatching { android.net.Uri.parse(url) }.getOrNull() ?: return false
@@ -64,10 +71,10 @@ object NetworkRedirectModule : Module() {
     }
 
     private fun rewriteUrl(url: String): String {
-        if (isCdnAssetBypass(url)) return url
         if (isRemoteAuthHandoff(url)) return url
+        if (isOfSomebodyAtDiscord(url)) return url
         // whole host names only: support.discord.com and the like are not ours to answer
-        var result = HOST_IN_URL.replace(url) { m ->
+        var result = HOST_IN_URL.replace(catalogueUrl(url) ?: url) { m ->
             HOST_MAP[m.groupValues[2].lowercase()]?.let { m.groupValues[1] + it } ?: m.value
         }
         for ((host, base) in targetOverride) {
