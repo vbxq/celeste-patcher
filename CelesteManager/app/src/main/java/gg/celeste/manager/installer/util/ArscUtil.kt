@@ -167,14 +167,13 @@ object ArscUtil {
         val missing = words.keys.toMutableSet()
 
         for (chunk in this.getPackageChunk().getTypeChunks("string")) {
-            val changed = HashMap<Int, TypeChunk.Entry>()
-            for ((index, entry) in chunk.entries) {
+            for (index in 0 until chunk.totalEntryCount) {
+                val entry = chunk.getEntry(index) ?: continue
                 val word = words[entry.key()] ?: continue
                 val value = BinaryResourceValue(BinaryResourceValue.Type.STRING, pool.addString(word, /* deduplicate = */ true))
-                changed[index] = TypeChunk.Entry(entry.headerSize(), entry.flags(), entry.keyIndex(), value, null, 0, chunk)
+                chunk.overrideEntry(index, TypeChunk.Entry(/* headerSize = */ 8, entry.flags(), entry.keyIndex(), value, null, 0, chunk))
                 missing -= entry.key()
             }
-            if (changed.isNotEmpty()) chunk.overrideEntries(changed)
         }
         if (missing.isNotEmpty()) error("resources.arsc has no $missing")
 
@@ -192,7 +191,7 @@ object ArscUtil {
     fun BinaryResourceFile.strings(names: Set<String>): Map<String, Set<String>> {
         val pool = this.getMainArscChunk().stringPool
         return this.getPackageChunk().getTypeChunks("string")
-            .flatMap { it.entries.values }
+            .flatMap { chunk -> (0 until chunk.totalEntryCount).mapNotNull { chunk.getEntry(it) } }
             .filter { it.key() in names }
             .groupBy({ it.key() }, { pool.getString(it.value().data()) })
             .mapValues { it.value.toSet() }
