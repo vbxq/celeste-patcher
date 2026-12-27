@@ -54,8 +54,8 @@ object NetworkRedirectModule : Module() {
     }
 
     // what somebody put at Discord is only there: a link to it leads where its writer said
-    private fun isOfSomebodyAtDiscord(url: String): Boolean =
-        Regex("^https?://(?:cdn\\.discord(?:app)?\\.com|(?:media|images)\\.discordapp\\.net)/(?:attachments|ephemeral-attachments|external)/").containsMatchIn(url)
+    private val OF_SOMEBODY_AT_DISCORD =
+        Regex("^https?://(?:cdn\\.discord(?:app)?\\.com|(?:media|images)\\.discordapp\\.net)/(?:attachments|ephemeral-attachments|external)/")
 
     private fun isHostOnlyCdn(url: String): Boolean {
         val uri = runCatching { android.net.Uri.parse(url) }.getOrNull() ?: return false
@@ -72,7 +72,7 @@ object NetworkRedirectModule : Module() {
 
     private fun rewriteUrl(url: String): String {
         if (isRemoteAuthHandoff(url)) return url
-        if (isOfSomebodyAtDiscord(url)) return url
+        if (OF_SOMEBODY_AT_DISCORD.containsMatchIn(url)) return url
         // whole host names only: support.discord.com and the like are not ours to answer
         var result = HOST_IN_URL.replace(catalogueUrl(url) ?: url) { m ->
             HOST_MAP[m.groupValues[2].lowercase()]?.let { m.groupValues[1] + it } ?: m.value
