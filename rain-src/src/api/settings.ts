@@ -25,6 +25,7 @@ export interface Settings {
   };
   pinnedPlugins: string[];
   experimentsConfirmed?: boolean;
+  appUpdateSaidAt?: number;
 }
 
 export interface LoaderConfig {

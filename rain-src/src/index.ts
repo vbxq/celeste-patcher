@@ -8,6 +8,7 @@ import { patchJsx } from "./api/react/jsx";
 import * as lib from "./lib";
 import patchDaveDowngrade from "./celesteDave";
 import patchCelesteLinks from "./celesteLinks";
+import tellOldApp from "./celesteUpdate";
 import keepWelcomePage from "./celesteWelcome";
 
 export default async () => {
@@ -33,6 +34,7 @@ export default async () => {
     initDebugger();
 
     versionCheck();
+    tellOldApp();
 };
 
 export { initPlugins };
