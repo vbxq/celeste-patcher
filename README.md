@@ -99,33 +99,6 @@ private val HOST_MAP = mapOf(
 
 Rebuild CelesteXposed and redeploy.
 
-## Notifications
-
-The app asks Google for this phone's address in the project its resources name. CelesteManager writes Celeste's project there when it is built with `CelesteManager/app/google-services.json`; without that file it builds as before and the app gets no notifications. The file is never committed. Only the installer holds it: `celeste.js` and `CelesteXposed.apk` do not change, so people need the new CelesteManager and one press on Reinstall.
-
-After writing them the installer reads the six words again and stops if one is not ours. To try that on Discord's own file, for a new Discord version too:
-
-```bash
-curl -L -o base.apk https://tracker.vendetta.rocks/tracker/download/354012/base
-cd CelesteManager && DISCORD_BASE_APK=$PWD/../base.apk ./gradlew testReleaseUnitTest
-```
-
-A phone without Google's services gets no address, so no notifications: the app works as before.
-
-Making the project, once, in a browser:
-
-1. Open https://console.firebase.google.com and sign in with the Google account that shall own it (not a personal one: whoever has it can write to every phone).
-2. "Create a project", name it `celeste`, say no to Google Analytics, "Create". It is free, no card is asked.
-3. On the project's page press the Android icon ("Add app").
-4. "Android package name": `gg.celeste.app` exactly. Leave the other two fields empty. "Register app".
-5. "Download google-services.json" and put it in `CelesteManager/app/`. Then "Next" until the end; nothing else there is needed.
-6. The gear beside "Project overview", "Project settings", tab "Cloud Messaging": "Firebase Cloud Messaging API (V1)" must say "Enabled". If not, the three dots beside it open the page with the "Enable" button.
-7. Tab "Service accounts", button "Generate new private key", "Generate key".
-8. The file that downloads (`celeste-...-firebase-adminsdk-....json`) is **a secret**: with it anybody can send notifications to every phone. It goes to the server only, never into this repository.
-9. Before the public opening: https://console.cloud.google.com, "IAM & Admin", "Quotas", "Send requests per minute": 600 000 a minute is the start, a raise is asked there and takes days.
-
-Somebody who changed the package name in CelesteManager's settings gets notifications all the same: Google checks the project, not the name (to be tried on a phone).
-
 ## When Discord updates
 
 Discord 352+ ships R8-obfuscated (no `okhttp3.HttpUrl`, no `ReactActivity`, no named bundle loader class). CelesteXposed finds the launcher activity, the bundle loader and the HttpUrl constructor by shape instead of by name, and each module fails on its own without taking the others down.
