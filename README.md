@@ -101,7 +101,16 @@ Rebuild CelesteXposed and redeploy.
 
 ## Notifications
 
-The app asks Google for this phone's address in the project its resources name. CelesteManager writes Celeste's project there when it is built with `CelesteManager/app/google-services.json`; without that file it builds as before and the app gets no notifications. The file is never committed.
+The app asks Google for this phone's address in the project its resources name. CelesteManager writes Celeste's project there when it is built with `CelesteManager/app/google-services.json`; without that file it builds as before and the app gets no notifications. The file is never committed. Only the installer holds it: `celeste.js` and `CelesteXposed.apk` do not change, so people need the new CelesteManager and one press on Reinstall.
+
+After writing them the installer reads the six words again and stops if one is not ours. To try that on Discord's own file, for a new Discord version too:
+
+```bash
+curl -L -o base.apk https://tracker.vendetta.rocks/tracker/download/354012/base
+cd CelesteManager && DISCORD_BASE_APK=$PWD/../base.apk ./gradlew testReleaseUnitTest
+```
+
+A phone without Google's services gets no address, so no notifications: the app works as before.
 
 Making the project, once, in a browser:
 
