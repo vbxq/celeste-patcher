@@ -4,24 +4,25 @@ import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.callbacks.XC_LoadPackage
 import gg.celeste.xposed.Module
+import gg.celeste.xposed.Site
 import gg.celeste.xposed.Utils.Log
 
 object NetworkRedirectModule : Module() {
 
+    private val SITE_HOSTS = setOf(
+        "discord.com", "ptb.discord.com", "canary.discord.com", "www.discord.com",
+        "discordapp.com", "status.discord.com", "discord.gg", Site.NAME, Site.FORMER,
+    )
+
     private val HOST_MAP = mapOf(
-        "discord.com" to "alpha.celeste.gg",
-        "ptb.discord.com" to "alpha.celeste.gg",
-        "canary.discord.com" to "alpha.celeste.gg",
-        "www.discord.com" to "alpha.celeste.gg",
         "gateway.discord.gg" to "alpha-gateway.celeste.gg",
         "cdn.discordapp.com" to "cdn.celeste.gg",
         "cdn.discord.com" to "cdn.celeste.gg",
         "media.discordapp.net" to "media.celeste.gg",
         "images.discordapp.net" to "media.celeste.gg",
-        "discordapp.com" to "alpha.celeste.gg",
-        "status.discord.com" to "alpha.celeste.gg",
-        "discord.gg" to "alpha.celeste.gg",
     )
+
+    private fun ownHost(host: String): String? = if (host in SITE_HOSTS) Site.host else HOST_MAP[host]
 
     private val HOST_IN_URL = Regex("((?:https?|wss?)://)([A-Za-z0-9.-]+)")
 
@@ -74,16 +75,21 @@ object NetworkRedirectModule : Module() {
         if (isRemoteAuthHandoff(url)) return url
         if (OF_SOMEBODY_AT_DISCORD.containsMatchIn(url)) return url
         // whole host names only: support.discord.com and the like are not ours to answer
-        var result = HOST_IN_URL.replace(catalogueUrl(url) ?: url) { m ->
-            HOST_MAP[m.groupValues[2].lowercase()]?.let { m.groupValues[1] + it } ?: m.value
+        val result = HOST_IN_URL.replace(catalogueUrl(url) ?: url) { m ->
+            ownHost(m.groupValues[2].lowercase())?.let { m.groupValues[1] + it } ?: m.value
         }
+        return overridden(result)
+    }
+
+    private fun overridden(url: String): String {
+        var result = url
         for ((host, base) in targetOverride) {
             result = result.replace("https://$host", base).replace("http://$host", base)
         }
         return result
     }
 
-    // debug only, never shipped: lets a test device point the app at a local stack, e.g. {"alpha.celeste.gg": "http://10.0.2.2:5002"}
+    // debug only, never shipped: lets a test device point the app at a local stack, e.g. {"alpha.celeste.gg": "http://10.0.2.2:5002", "celeste.gg": "http://10.0.2.2:5002"}
     private var targetOverride: Map<String, String> = emptyMap()
 
     private fun loadTargetOverride(dataDir: String) {
@@ -108,6 +114,7 @@ object NetworkRedirectModule : Module() {
         // class name `okhttp3.HttpUrl` and this constructor's shape are kept stable across versions (bc public OkHttp API surface)
         // so this survives R8 renames
         loadTargetOverride(appInfo.dataDir)
+        Site.learn(appInfo.dataDir, ::overridden)
         hookHttpUrlConstructor(classLoader)
 
         hookNetworkingModule(classLoader)
@@ -131,7 +138,7 @@ object NetworkRedirectModule : Module() {
                     try {
                         if (Thread.currentThread().name.contains("OkHttp")) return
                         val url = param.args[8] as? String ?: return
-                        if (!url.contains("discord") && targetOverride.isEmpty()) return
+                        if (!url.contains("discord") && !url.contains(Site.NAME) && targetOverride.isEmpty()) return
                         if (isHostOnlyCdn(url)) return
 
                         val newUrl = rewriteUrl(url)
@@ -237,7 +244,7 @@ object NetworkRedirectModule : Module() {
             override fun beforeHookedMethod(param: MethodHookParam) {
                 val host = (param.args[0] as? String)?.lowercase() ?: return
                 if (TRACKERS.any { host == it || host.endsWith(".$it") }) param.throwable = java.net.UnknownHostException(host)
-                else if (host == "discord.com") param.args[0] = HOST_MAP.getValue(host)
+                else if (host == "discord.com") param.args[0] = Site.host
             }
         })
     }

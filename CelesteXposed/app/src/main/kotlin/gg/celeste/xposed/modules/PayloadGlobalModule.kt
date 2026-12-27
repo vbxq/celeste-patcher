@@ -4,6 +4,7 @@ import de.robv.android.xposed.callbacks.XC_LoadPackage
 import gg.celeste.xposed.BuildConfig
 import gg.celeste.xposed.Constants
 import gg.celeste.xposed.Module
+import gg.celeste.xposed.Site
 import gg.celeste.xposed.Utils.Companion.JSON
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -18,6 +19,7 @@ class PayloadGlobalModule(private val modules: List<Module>) : Module() {
         buildJsonObject {
             put("loaderName", Constants.LOADER_NAME)
             put("loaderVersion", BuildConfig.VERSION_NAME)
+            put("site", Site.host)
             @Suppress("DEPRECATION") for (module in modules) module.buildPayload(this)
         })
 

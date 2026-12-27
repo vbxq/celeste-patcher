@@ -29,16 +29,16 @@ class CelesteVpnService : VpnService() {
             private set
 
         private val DNS_REWRITES = mapOf(
-            "discord.com" to "alpha.celeste.gg",
-            "www.discord.com" to "alpha.celeste.gg",
-            "ptb.discord.com" to "alpha.celeste.gg",
-            "canary.discord.com" to "alpha.celeste.gg",
+            "discord.com" to "celeste.gg",
+            "www.discord.com" to "celeste.gg",
+            "ptb.discord.com" to "celeste.gg",
+            "canary.discord.com" to "celeste.gg",
             "gateway.discord.gg" to "alpha-gateway.celeste.gg",
             "cdn.discordapp.com" to "cdn.celeste.gg",
             "cdn.discord.com" to "cdn.celeste.gg",
             "media.discordapp.net" to "media.celeste.gg",
-            "discordapp.com" to "alpha.celeste.gg",
-            "status.discord.com" to "alpha.celeste.gg",
+            "discordapp.com" to "celeste.gg",
+            "status.discord.com" to "celeste.gg",
         )
 
         fun resolveTarget(hostname: String): String? {

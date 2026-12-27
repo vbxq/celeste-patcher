@@ -149,16 +149,18 @@ function onModuleRequire(moduleExports: any, id: Metro.ModuleID) {
     }
 
     try {
+        // the loader says which name answers; one that does not say it (1.0.14 and before) only knows the former
+        const _site: string = (globalThis as any).__PYON_LOADER__?.site ?? "alpha.celeste.gg";
         const _hosts: Record<string, string> = {
-            "discord.com": "alpha.celeste.gg",
-            "discord.gg": "alpha.celeste.gg",
+            "discord.com": _site,
+            "discord.gg": _site,
             "gateway.discord.gg": "alpha-gateway.celeste.gg",
             "cdn.discordapp.com": "cdn.celeste.gg",
             "cdn.discord.com": "cdn.celeste.gg",
             "media.discordapp.net": "media.celeste.gg",
-            "discordapp.com": "alpha.celeste.gg",
-            "ptb.discord.com": "alpha.celeste.gg",
-            "canary.discord.com": "alpha.celeste.gg",
+            "discordapp.com": _site,
+            "ptb.discord.com": _site,
+            "canary.discord.com": _site,
         };
         const _rewrite = (obj: any) => {
             if (!obj || typeof obj !== "object") return;
