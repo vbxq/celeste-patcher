@@ -1,11 +1,26 @@
 import { getLoaderVersion, isPyonLoader } from "@api/native/loader";
 import { useSettings } from "@api/settings";
 import { openAlert } from "@api/ui/alerts";
+import { logger } from "@lib/utils/logger";
 import { AlertActionButton, AlertActions, AlertModal } from "@metro/common/components";
 import { Linking, Platform } from "react-native";
 
-// CelesteXposed's versionName in the release this script goes out with
-const NEWEST = "1.6.0";
+// the app of the iphone keeps the script with the higher number, of the one it came with and the newest release's: raise it with each release
+export const SCRIPT = "celeste-script:1";
+
+// what the release this script goes out with holds: CelesteXposed's versionName, the VERSION of the iphone's app
+const NEWEST = {
+    android: {
+        version: "1.6.0",
+        how: "Download the new CelesteManager, open it and press Reinstall. You stay signed in.",
+        where: "https://github.com/vbxq/celeste-patcher/releases/latest/download/CelesteManager.apk",
+    },
+    ios: {
+        version: "1.1.0",
+        how: "Install it over this one, the way you installed this one. You stay signed in.",
+        where: "https://github.com/vbxq/celeste-ipa/releases/latest",
+    },
+};
 const DAY = 86_400_000;
 
 const older = (a: string, b: string) => {
@@ -17,16 +32,18 @@ const older = (a: string, b: string) => {
 // this script comes by itself at each start, the rest of the app only with CelesteManager, which up to 1.4.0 never says that there is a newer one
 export default function tellOldApp() {
     const has = getLoaderVersion();
-    if (Platform.OS !== "android" || !isPyonLoader() || !has || !older(has, NEWEST)) return;
+    logger.log(SCRIPT);
+    const newest = NEWEST[Platform.OS as keyof typeof NEWEST];
+    if (!newest || !isPyonLoader() || !has || !older(has, newest.version)) return;
     const tell = () => {
         const { appUpdateSaidAt = 0, updateSettings } = useSettings.getState();
         if (Date.now() - appUpdateSaidAt < DAY) return;
         updateSettings({ appUpdateSaidAt: Date.now() });
         openAlert("celeste-app-update", <AlertModal
             title="A new Celeste is out"
-            content="Download the new CelesteManager, open it and press Reinstall. You stay signed in."
+            content={newest.how}
             actions={<AlertActions>
-                <AlertActionButton text="Download" variant="primary" onPress={() => Linking.openURL("https://github.com/vbxq/celeste-patcher/releases/latest/download/CelesteManager.apk")} />
+                <AlertActionButton text="Download" variant="primary" onPress={() => Linking.openURL(newest.where)} />
                 <AlertActionButton text="Later" variant="secondary" />
             </AlertActions>}
         />);
