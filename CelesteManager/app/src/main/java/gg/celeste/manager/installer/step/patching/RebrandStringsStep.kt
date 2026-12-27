@@ -26,7 +26,7 @@ class RebrandStringsStep : Step() {
         "discord.com" to "celeste.gg",
         "discord.gg" to "celeste.gg",
         "Discord" to "Celeste",
-        "Nitro" to "Supporter",
+        "Nitro" to "Premium",
     )
 
     private fun rebrand(s: String): String {

@@ -36,6 +36,7 @@
 
     <string name="step_change_icon">Changing app icon</string>
     <string name="step_patch_manifests">Patching app manifests</string>
+    <string name="step_pictures">Drawing the fox</string>
     <string name="step_rebrand">Rebranding to Celeste</string>
     <string name="step_phone_notices">Turning on notifications</string>
     <string name="step_patch_invites">Patching invite links</string>

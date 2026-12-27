@@ -19,6 +19,7 @@ import gg.celeste.manager.installer.step.patching.AddCelesteStep
 import gg.celeste.manager.installer.step.patching.PatchInviteLinksStep
 import gg.celeste.manager.installer.step.patching.PatchManifestsStep
 import gg.celeste.manager.installer.step.patching.PhoneNoticesStep
+import gg.celeste.manager.installer.step.patching.PicturesStep
 import gg.celeste.manager.installer.step.patching.PresignApksStep
 import gg.celeste.manager.installer.step.patching.RebrandStringsStep
 import gg.celeste.manager.installer.step.patching.ReplaceIconStep
@@ -127,6 +128,7 @@ class StepRunner(
 
         // Patching
         if (preferenceManager.patchIcon) add(ReplaceIconStep())
+        add(PicturesStep())
         add(PatchManifestsStep())
         add(RebrandStringsStep())
         add(PatchInviteLinksStep())

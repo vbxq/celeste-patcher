@@ -2,6 +2,7 @@ package gg.celeste.manager.ui.widgets
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -9,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import gg.celeste.manager.R
 import gg.celeste.manager.utils.DiscordVersion
 
@@ -27,10 +29,11 @@ fun AppIcon(
     }
 
     Image(
-        painter = painterResource(id = R.drawable.ic_discord_icon),
+        painter = painterResource(id = R.drawable.celeste_fox),
         contentDescription = null,
         modifier = modifier
             .clip(CircleShape)
             .background(iconColor)
+            .padding(8.dp)
     )
 }
