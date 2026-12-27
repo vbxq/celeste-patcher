@@ -6,12 +6,15 @@ import { initDebugger, patchLogHook } from "./api/debug";
 import { injectFluxInterceptor } from "./api/flux";
 import { patchJsx } from "./api/react/jsx";
 import * as lib from "./lib";
-import patchCelesteInvites from "./celesteInvites";
 import patchDaveDowngrade from "./celesteDave";
+import patchCelesteLinks from "./celesteLinks";
+import keepWelcomePage from "./celesteWelcome";
 
 export default async () => {
     const critical = await Promise.all([
         patchDaveDowngrade(),
+        patchCelesteLinks(),
+        keepWelcomePage(),
         patchLogHook(),
         patchJsx(),
         injectFluxInterceptor(),
@@ -26,8 +29,6 @@ export default async () => {
     core.forEach(f => { if (f !== undefined) lib.unload.push(f); });
 
     window.rain = lib;
-
-    patchCelesteInvites();
 
     initDebugger();
 

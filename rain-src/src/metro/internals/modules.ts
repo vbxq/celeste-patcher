@@ -149,27 +149,26 @@ function onModuleRequire(moduleExports: any, id: Metro.ModuleID) {
     }
 
     try {
-        const _exactRewrites: [string, string][] = [
-            ["discord.com", "alpha.celeste.gg"],
-            ["discord.gg", "alpha.celeste.gg"],
-            ["gateway.discord.gg", "alpha-gateway.celeste.gg"],
-            ["cdn.discordapp.com", "cdn.celeste.gg"],
-            ["cdn.discord.com", "cdn.celeste.gg"],
-            ["media.discordapp.net", "media.celeste.gg"],
-            ["discordapp.com", "alpha.celeste.gg"],
-        ];
+        const _hosts: Record<string, string> = {
+            "discord.com": "alpha.celeste.gg",
+            "discord.gg": "alpha.celeste.gg",
+            "gateway.discord.gg": "alpha-gateway.celeste.gg",
+            "cdn.discordapp.com": "cdn.celeste.gg",
+            "cdn.discord.com": "cdn.celeste.gg",
+            "media.discordapp.net": "media.celeste.gg",
+            "discordapp.com": "alpha.celeste.gg",
+            "ptb.discord.com": "alpha.celeste.gg",
+            "canary.discord.com": "alpha.celeste.gg",
+        };
         const _rewrite = (obj: any) => {
             if (!obj || typeof obj !== "object") return;
             for (const key of Object.keys(obj)) {
                 try {
                     const val = obj[key];
                     if (typeof val !== "string") continue;
-                    for (const [from, to] of _exactRewrites) {
-                        if (val.includes(from)) {
-                            obj[key] = val.split(from).join(to);
-                            break;
-                        }
-                    }
+                    // whole host names only, or support.discord.com becomes a host nobody has
+                    const own = val.replace(/(^|\/\/|@)([a-z0-9.-]+)/i, (all, lead, host) => lead + (_hosts[host] ?? host));
+                    if (own !== val) obj[key] = own;
                 } catch {}
             }
         };
