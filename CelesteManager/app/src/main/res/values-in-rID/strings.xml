@@ -115,7 +115,6 @@
     <string name="settings_app_icon_description">Uses the Celeste icon instead of Discord\'s</string>
     <string name="settings_advanced">Advanced</string>
     <string name="settings_advanced_description">Modify downloading and installation</string>
-    <string name="settings_channel">Release channel</string>
     <string name="settings_mirror">Download mirror</string>
     <string name="settings_auto_clear_cache">Clear cache automatically</string>
     <string name="settings_auto_clear_cache_description">Clears cache when Discord gets an update</string>
@@ -131,9 +130,6 @@
     <string name="settings_logs_alternate_lines">Alternate lines</string>
     <string name="settings_logs_line_wrap">Wrap lines</string>
     <string name="update_description">CelesteManager version %1$s is now available!</string>
-    <string name="channel_stable">Stable</string>
-    <string name="channel_beta">Beta</string>
-    <string name="channel_alpha">Alpha</string>
     <string name="label_github">Github</string>
     <string name="label_discord">Discord</string>
     <string name="label_team">Tim</string>

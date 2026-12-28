@@ -115,7 +115,6 @@
     <string name="settings_app_icon_description">Gamitin ang Celeste icon sa halip ng Discord</string>
     <string name="settings_advanced">Advanced</string>
     <string name="settings_advanced_description">Baguhin ang pag-download at pag-install</string>
-    <string name="settings_channel">Release channel</string>
     <string name="settings_mirror">Download mirror</string>
     <string name="settings_auto_clear_cache">I-clear ang cache ng awtomatiko</string>
     <string name="settings_auto_clear_cache_description">Iki-clear ang cache kapag nakakuha ng update ang Discord</string>
@@ -131,9 +130,6 @@
     <string name="settings_logs_alternate_lines">Alternate lines</string>
     <string name="settings_logs_line_wrap">Wrap lines</string>
     <string name="update_description">Available na ang CelesteManager bersyon %1$s!</string>
-    <string name="channel_stable">Stable</string>
-    <string name="channel_beta">Beta</string>
-    <string name="channel_alpha">Alpha</string>
     <string name="label_github">GitHub</string>
     <string name="label_discord">Discord</string>
     <string name="label_team">Koponan</string>

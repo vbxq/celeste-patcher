@@ -16,6 +16,7 @@ object ManifestPatcher {
     private const val PACKAGE = "package"
     private const val COMPILE_SDK_VERSION = "compileSdkVersion"
     private const val COMPILE_SDK_VERSION_CODENAME = "compileSdkVersionCodename"
+    private const val FUSED_MODULES = "com.android.dynamic.apk.fused.modules"
     private const val DRNE_PERMISSION = "DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
     private const val DISCORD_DRNE_PERMISSION = "com.discord.$DRNE_PERMISSION"
 
@@ -23,7 +24,8 @@ object ManifestPatcher {
         manifestBytes: ByteArray,
         packageName: String,
         appName: String,
-        debuggable: Boolean
+        debuggable: Boolean,
+        packs: List<String>
     ): ByteArray {
         val reader = AxmlReader(manifestBytes)
         val writer = AxmlWriter()
@@ -187,6 +189,12 @@ object ManifestPatcher {
                                         TYPE_INT_BOOLEAN,
                                         1
                                     )
+                                    // google's library reads here which packs came inside the app instead of after it
+                                    super.child(null, "meta-data").apply {
+                                        attr(ANDROID_NAMESPACE, "name", android.R.attr.name, TYPE_STRING, FUSED_MODULES)
+                                        attr(ANDROID_NAMESPACE, "value", android.R.attr.value, TYPE_STRING, (listOf("base") + packs).joinToString(","))
+                                        end()
+                                    }
                                     super.end()
                                 }
                             }

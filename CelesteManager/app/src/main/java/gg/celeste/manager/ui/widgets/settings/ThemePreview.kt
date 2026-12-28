@@ -16,7 +16,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import gg.celeste.manager.R
 import gg.celeste.manager.domain.manager.PreferenceManager
-import gg.celeste.manager.utils.DiscordVersion
 import org.koin.compose.koinInject
 
 @Composable
@@ -27,10 +26,9 @@ fun ThemePreview(
     val prefs: PreferenceManager = koinInject()
     val light = colorScheme.background.luminance() > 0.5f
     val layerModifier = Modifier.height(300.dp)
-    val iconColor = remember(prefs.patchIcon, prefs.channel) {
+    val iconColor = remember(prefs.patchIcon) {
         when {
             prefs.patchIcon -> Color(0xFF000000)
-            prefs.channel == DiscordVersion.Type.ALPHA -> Color(0xFFFBB33C)
             else -> Color(0xFF5865F2)
         }
     }

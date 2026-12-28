@@ -116,7 +116,6 @@
     <string name="settings_app_icon_description">Discordアイコンの代わりにCelesteアイコンを使用します</string>
     <string name="settings_advanced">高度な設定</string>
     <string name="settings_advanced_description">ダウンロードとインストールの変更</string>
-    <string name="settings_channel">リリースチャンネル</string>
     <string name="settings_mirror">ダウンロードミラー</string>
     <string name="settings_auto_clear_cache">キャッシュを自動的にクリア</string>
     <string name="settings_auto_clear_cache_description">Discordの更新時にキャッシュをクリアします</string>
@@ -132,9 +131,6 @@
     <string name="settings_logs_alternate_lines">代替の行</string>
     <string name="settings_logs_line_wrap">行を折り返す</string>
     <string name="update_description">CelesteManager の新バージョン %1$s が利用可能です！</string>
-    <string name="channel_stable">安定版</string>
-    <string name="channel_beta">ベータ版</string>
-    <string name="channel_alpha">アルファ版</string>
     <string name="label_github">GitHub</string>
     <string name="label_discord">Discord</string>
     <string name="label_team">チーム</string>

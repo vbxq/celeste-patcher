@@ -44,7 +44,7 @@ class ReplaceIconStep : Step() {
 
         val backgroundColor = arsc.getPackageChunk().addColorResource("celeste_color", Color(0xFF000000))
 
-        val postfix = when (preferences.channel) {
+        val postfix = when (runner.discordVersion.type) {
             DiscordVersion.Type.BETA -> "beta"
             DiscordVersion.Type.ALPHA -> "canary"
             else -> null

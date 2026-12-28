@@ -115,7 +115,6 @@
     <string name="settings_app_icon_description">השתמש בתמונה של Celeste במקום התמונה של דיסקורד</string>
     <string name="settings_advanced">הגדרות מתקדמות</string>
     <string name="settings_advanced_description">Modify downloading and installation</string>
-    <string name="settings_channel">ערוץ הפצה</string>
     <string name="settings_mirror">Download mirror</string>
     <string name="settings_auto_clear_cache">Clear cache automatically</string>
     <string name="settings_auto_clear_cache_description">Clears cache when Discord gets an update</string>
@@ -131,9 +130,6 @@
     <string name="settings_logs_alternate_lines">Alternate lines</string>
     <string name="settings_logs_line_wrap">Wrap lines</string>
     <string name="update_description">הגרסה %1$s של מנהל Celeste זמינה כעת!</string>
-    <string name="channel_stable">יציב</string>
-    <string name="channel_beta">בטא</string>
-    <string name="channel_alpha">אלפא</string>
     <string name="label_github">Github</string>
     <string name="label_discord">דיסקורד</string>
     <string name="label_team">צוות</string>

@@ -2,7 +2,7 @@ package gg.celeste.manager.installer.step.download
 
 import androidx.compose.runtime.Stable
 import gg.celeste.manager.R
-import gg.celeste.manager.installer.step.download.base.DownloadStep
+import gg.celeste.manager.installer.step.download.base.DownloadDiscordStep
 import java.io.File
 
 /**
@@ -13,12 +13,8 @@ class DownloadLangStep(
     dir: File,
     workingDir: File,
     version: String
-): DownloadStep() {
+): DownloadDiscordStep(dir, workingDir, version, "config.en") {
 
     override val nameRes = R.string.step_dl_lang
-
-    override val url: String = "$baseUrl/tracker/download/$version/config.en"
-    override val destination = dir.resolve("config.en-$version.apk")
-    override val workingCopy = workingDir.resolve("config.en-$version.apk")
 
 }

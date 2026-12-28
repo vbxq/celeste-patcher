@@ -115,7 +115,6 @@
     <string name="settings_app_icon_description">Gebruik het Celeste pictogram in plaats van Discord\'s</string>
     <string name="settings_advanced">Geavanceerd</string>
     <string name="settings_advanced_description">Modify downloading and installation</string>
-    <string name="settings_channel">Releasekanaal</string>
     <string name="settings_mirror">Download mirror</string>
     <string name="settings_auto_clear_cache">Clear cache automatically</string>
     <string name="settings_auto_clear_cache_description">Clears cache when Discord gets an update</string>
@@ -131,9 +130,6 @@
     <string name="settings_logs_alternate_lines">Alternate lines</string>
     <string name="settings_logs_line_wrap">Wrap lines</string>
     <string name="update_description">CelesteManager versie %1$s is nu beschikbaar!</string>
-    <string name="channel_stable">Stabiel</string>
-    <string name="channel_beta">Bèta</string>
-    <string name="channel_alpha">Alpha</string>
     <string name="label_github">GitHub</string>
     <string name="label_discord">Discord</string>
     <string name="label_team">Team</string>

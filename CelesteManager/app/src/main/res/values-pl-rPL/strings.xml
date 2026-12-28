@@ -115,7 +115,6 @@
     <string name="settings_app_icon_description">Używa ikony Celeste zamiast Discorda</string>
     <string name="settings_advanced">Zaawansowane</string>
     <string name="settings_advanced_description">Modyfikuj pobieranie i instalację</string>
-    <string name="settings_channel">Kanał wydania</string>
     <string name="settings_mirror">Serwer lustrzany pobierania</string>
     <string name="settings_auto_clear_cache">Automatycznie czyść pamięć podręczną</string>
     <string name="settings_auto_clear_cache_description">Czyści pamięć podręczną, kiedy Discord otrzymuje aktualizację</string>
@@ -131,9 +130,6 @@
     <string name="settings_logs_alternate_lines">Alternatywne linie</string>
     <string name="settings_logs_line_wrap">Zawijaj wiersze</string>
     <string name="update_description">Menadżer Celeste w wersji %1$s jest teraz dostępny!</string>
-    <string name="channel_stable">Stabilna</string>
-    <string name="channel_beta">Beta</string>
-    <string name="channel_alpha">Alpha</string>
     <string name="label_github">Github</string>
     <string name="label_discord">Discord</string>
     <string name="label_team">Zespół</string>

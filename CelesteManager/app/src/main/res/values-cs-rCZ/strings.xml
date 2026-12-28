@@ -115,7 +115,6 @@
     <string name="settings_app_icon_description">Používá ikonu Celeste místo ikony Discordu</string>
     <string name="settings_advanced">Pokročilé</string>
     <string name="settings_advanced_description">Upravit stahování a instalaci</string>
-    <string name="settings_channel">Kanál vydání</string>
     <string name="settings_mirror">Zrcadlo stahování</string>
     <string name="settings_auto_clear_cache">Automaticky mazat mezipaměť</string>
     <string name="settings_auto_clear_cache_description">Vymaže mezipaměť když se aktualizuje Discord</string>
@@ -131,9 +130,6 @@
     <string name="settings_logs_alternate_lines">Alternate lines</string>
     <string name="settings_logs_line_wrap">Wrap lines</string>
     <string name="update_description">Verze %1$s Správce Vendetty je nyní dostupná!</string>
-    <string name="channel_stable">Stabilní</string>
-    <string name="channel_beta">Beta</string>
-    <string name="channel_alpha">Alpha</string>
     <string name="label_github">Github</string>
     <string name="label_discord">Discord</string>
     <string name="label_team">Tým</string>

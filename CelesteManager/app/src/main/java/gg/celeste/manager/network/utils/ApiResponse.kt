@@ -11,9 +11,6 @@ sealed interface ApiResponse<D> {
 class ApiError(code: HttpStatusCode, body: String?) : Error("HTTP Code $code, Body: $body")
 class ApiFailure(error: Throwable, body: String?) : Error(body, error)
 
-val <D> ApiResponse<D>.dataOrNull
-    get() = if (this is ApiResponse.Success) data else null
-
 val <D> ApiResponse<D>.dataOrThrow
     get() = when (this) {
         is ApiResponse.Success -> data
@@ -33,14 +30,5 @@ fun <D> ApiResponse<D>.fold(
         is ApiResponse.Success -> onSuccess(data)
         is ApiResponse.Error,
         is ApiResponse.Failure -> onError()
-    }
-}
-
-@Suppress("UNCHECKED_CAST")
-fun <T, R> ApiResponse<T>.transform(block: (T) -> R): ApiResponse<R> {
-    return when (this) {
-        is ApiResponse.Success -> ApiResponse.Success(block(data))
-        is ApiResponse.Error -> this as ApiResponse.Error<R>
-        is ApiResponse.Failure -> this as ApiResponse.Failure<R>
     }
 }

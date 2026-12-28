@@ -23,7 +23,6 @@ import gg.celeste.manager.installer.session.SessionInstaller
 import gg.celeste.manager.installer.shizuku.ShizukuInstaller
 import gg.celeste.manager.network.dto.Release
 import gg.celeste.manager.network.utils.CommitsPagingSource
-import gg.celeste.manager.network.utils.dataOrNull
 import gg.celeste.manager.network.utils.ifSuccessful
 import gg.celeste.manager.utils.DiscordVersion
 import gg.celeste.manager.utils.isMiui
@@ -47,9 +46,6 @@ class HomeViewModel(
         Environment.DIRECTORY_DOWNLOADS
     ).resolve("CelesteManager").also { it.mkdirs() }
 
-    var discordVersions by mutableStateOf<Map<DiscordVersion.Type, DiscordVersion?>?>(null)
-        private set
-
     var release by mutableStateOf<Release?>(null)
         private set
 
@@ -58,15 +54,8 @@ class HomeViewModel(
     val commits = Pager(PagingConfig(pageSize = 20)) { CommitsPagingSource(repo) }.flow.cachedIn(screenModelScope)
 
     init {
-        getDiscordVersions()
+        if (prefs.autoClearCache) screenModelScope.launch { autoClearCache() }
         checkForUpdate()
-    }
-
-    fun getDiscordVersions() {
-        screenModelScope.launch {
-            discordVersions = repo.getLatestDiscordVersions().dataOrNull
-            if (prefs.autoClearCache) autoClearCache()
-        }
     }
 
     fun launchCeleste() {
@@ -95,12 +84,7 @@ class HomeViewModel(
     private fun autoClearCache() {
         val currentVersion =
             DiscordVersion.fromVersionCode(installManager.current?.longVersionCode.toString()) ?: return
-        val latestVersion = when {
-            prefs.discordVersion.isBlank() -> discordVersions?.get(prefs.channel)
-            else -> DiscordVersion.fromVersionCode(prefs.discordVersion)
-        } ?: return
-
-        if (latestVersion > currentVersion) {
+        if (prefs.targetVersion > currentVersion) {
             for (file in (context.externalCacheDir ?: context.cacheDir).listFiles()
                 ?: emptyArray()) {
                 if (file.isDirectory) file.deleteRecursively()
@@ -108,7 +92,7 @@ class HomeViewModel(
         }
     }
 
-    private fun checkForUpdate() {
+    fun checkForUpdate() {
         screenModelScope.launch {
             repo.getLatestRelease("vbxq/celeste-patcher").ifSuccessful {
                 release = it

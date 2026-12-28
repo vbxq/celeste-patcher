@@ -10,6 +10,7 @@ import gg.celeste.manager.installer.step.StepRunner
 import gg.celeste.manager.installer.step.download.DownloadBaseStep
 import gg.celeste.manager.installer.step.download.DownloadLangStep
 import gg.celeste.manager.installer.step.download.DownloadLibsStep
+import gg.celeste.manager.installer.step.download.DownloadPacksStep
 import gg.celeste.manager.installer.step.download.DownloadResourcesStep
 import gg.celeste.manager.installer.util.ManifestPatcher
 import org.koin.core.component.inject
@@ -44,6 +45,7 @@ class PatchManifestsStep : Step() {
                         packageName = preferences.packageName,
                         appName = preferences.appName,
                         debuggable = preferences.debuggable,
+                        packs = runner.getCompletedStep<DownloadPacksStep>().packs.names,
                     )
                 } else {
                     runner.logger.i("Changing package name in ${apk.name}")

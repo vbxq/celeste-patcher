@@ -1,0 +1,177 @@
+{
+ "version": "354012",
+ "files": {
+  "assets/fonts/8Bit-Normal.ttf": {
+   "at": "assets/fonts/8Bit-Normal.ttf",
+   "sha256": "1fc8d4227b8a22959fa585ce1e0e0c07aa4cc1e214b03b314c4103e6f689878e"
+  },
+  "assets/fonts/Headbang-Normal.ttf": {
+   "at": "assets/fonts/Headbang-Normal.ttf",
+   "sha256": "ed592b2315af6cc4ff37c1474abbb5b3de69d674926b5dc80c878c2c8f39570a"
+  },
+  "assets/fonts/Jellybean-Normal.ttf": {
+   "at": "assets/fonts/Jellybean-Normal.ttf",
+   "sha256": "0a06b026d6e2d56d47542505abd2a587005bfbbe1f3cbfabdc9683ae008e8cec"
+  },
+  "assets/fonts/Journal-Bold.ttf": {
+   "at": "assets/fonts/Journal-Bold.ttf",
+   "sha256": "beaa93d5862cb2672989997cd21a39e50e6d1cf43c824c1ddc9646654b468a8d"
+  },
+  "assets/fonts/Mainframe-Bold.ttf": {
+   "at": "assets/fonts/Mainframe-Bold.ttf",
+   "sha256": "bc8cc26ad267721e6226f949cb7101e8bd96a4e66a5209d7dc646819241056b8"
+  },
+  "assets/fonts/Medieval-Normal.ttf": {
+   "at": "assets/fonts/Medieval-Normal.ttf",
+   "sha256": "14f860aa9640841a9f6f7069849d186ee97b925cf44f521d85f792e61e3337b3"
+  },
+  "assets/fonts/Modern-Medium.ttf": {
+   "at": "assets/fonts/Modern-Medium.ttf",
+   "sha256": "af26522fc1e5f82661c675cb80bb94760624a9702f8664b49ac60e5ed00a3fa9"
+  },
+  "assets/fonts/MonkeyBars-Bold.ttf": {
+   "at": "assets/fonts/MonkeyBars-Bold.ttf",
+   "sha256": "a3a9d1e536af206ed9d22625ec6450eb588808c61ff8d645c64dd3d3520e39fd"
+  },
+  "assets/fonts/NotoSans-Bold.ttf": {
+   "at": "assets/fonts/NotoSans-Bold.ttf",
+   "sha256": "77e510edba1978405db9de56729f79c08474a78cbb44d8d9f394286f8190fbc9"
+  },
+  "assets/fonts/NotoSans-BoldItalic.ttf": {
+   "at": "assets/fonts/NotoSans-BoldItalic.ttf",
+   "sha256": "b3dc71b5b8f2910df112b81cb0d54eeaeb6e7d8067d89797db42a2fa3b127460"
+  },
+  "assets/fonts/NotoSans-ExtraBold.ttf": {
+   "at": "assets/fonts/NotoSans-ExtraBold.ttf",
+   "sha256": "0f83d8189f4a0ed03b74e9cbe56bef282302e83e788d3936d57fcabe2ba30aea"
+  },
+  "assets/fonts/NotoSans-ExtraBoldItalic.ttf": {
+   "at": "assets/fonts/NotoSans-ExtraBoldItalic.ttf",
+   "sha256": "a8af158486ece0a76b52fd7a854a43cc8e3e8693e68a08826e124a7fcc64728d"
+  },
+  "assets/fonts/NotoSans-Medium.ttf": {
+   "at": "assets/fonts/NotoSans-Medium.ttf",
+   "sha256": "77eec1757b40c4e38223c352ed922a6513f3f5fb00b1733a280090de7240f79d"
+  },
+  "assets/fonts/NotoSans-MediumItalic.ttf": {
+   "at": "assets/fonts/NotoSans-MediumItalic.ttf",
+   "sha256": "ab9149deb18b510aaaac3fbdef05644fe342e77c3241c5e74dcd53aa3a54c294"
+  },
+  "assets/fonts/NotoSans-Normal.ttf": {
+   "at": "assets/fonts/NotoSans-Normal.ttf",
+   "sha256": "2d1e0eabdf831ff3efd25535e98db4f13732950f661f79837ca151f66596e87e"
+  },
+  "assets/fonts/NotoSans-NormalItalic.ttf": {
+   "at": "assets/fonts/NotoSans-NormalItalic.ttf",
+   "sha256": "8e451e7c6174daf3e36f5f239ab8550989f18b46db181db15598d0bc731b7258"
+  },
+  "assets/fonts/NotoSans-Semibold.ttf": {
+   "at": "assets/fonts/NotoSans-Semibold.ttf",
+   "sha256": "153b2dd9ffcd026608daceaee99b3207bc49504f3728d5928c8d6dc67e59225a"
+  },
+  "assets/fonts/NotoSans-SemiboldItalic.ttf": {
+   "at": "assets/fonts/NotoSans-SemiboldItalic.ttf",
+   "sha256": "6c14b3cfd5e1d41c962547f1eaad21637985c9434ddceb53d75c8da282aac6b6"
+  },
+  "assets/fonts/Pricedown-Bold.ttf": {
+   "at": "assets/fonts/Pricedown-Bold.ttf",
+   "sha256": "5c08ff7488cb2e35a1c437f49b38d63a77447bcaeb3a7a1660c21f9913c9dad7"
+  },
+  "assets/fonts/Sakura-Normal.ttf": {
+   "at": "assets/fonts/Sakura-Normal.ttf",
+   "sha256": "7c8d74775d99b5b384cbde07fbefff637a05a29d033f1aa0417baf93220286ad"
+  },
+  "assets/fonts/Tempo-SemiBold.ttf": {
+   "at": "assets/fonts/Tempo-SemiBold.ttf",
+   "sha256": "96b0f2d02df5b88b0d03064d1a87b259eecbd13141ce6c4b637b8e17a7d65b29"
+  },
+  "assets/fonts/Vampyre-Normal.ttf": {
+   "at": "assets/fonts/Vampyre-Normal.ttf",
+   "sha256": "a9181bda03670a744c590358e532f9a8681bb1151a3e9f6a1d889c042623bd62"
+  },
+  "assets/sounds/activity_end.mp3": {
+   "at": "res/raw/activity_end.mp3",
+   "sha256": "08fc43428189ef12225b0de236327a40d2250fd36061d0ea61b7718832fbf1f2"
+  },
+  "assets/sounds/activity_launch.mp3": {
+   "at": "res/raw/activity_launch.mp3",
+   "sha256": "c19d79f19983fbd1bb1c8e7e14c98bb3b3f8605c13edae66976037358e4be1dc"
+  },
+  "assets/sounds/activity_user_join.mp3": {
+   "at": "res/raw/activity_user_join.mp3",
+   "sha256": "cf369e5d94ca6e951f7375f3b284eac38e09d66f9d3e30f9d3227cca512c8bb5"
+  },
+  "assets/sounds/activity_user_left.mp3": {
+   "at": "res/raw/activity_user_left.mp3",
+   "sha256": "116c39ac986433cd6760d1cd3d14d18772c2a49185f07f06c973ca5b5dd9034d"
+  },
+  "assets/sounds/call_calling.mp3": {
+   "at": "res/raw/call_calling.mp3",
+   "sha256": "c3999dbbbea7fca113d6f396b81d6054dd2dd6df79f442b62dfb74afddd36934"
+  },
+  "assets/sounds/camera_off.mp3": {
+   "at": "res/raw/camera_off.mp3",
+   "sha256": "fe81a2ab7b0581736108c5fc79ab7884ab2e5211a50b69f56badde08d41e7bfb"
+  },
+  "assets/sounds/camera_on.mp3": {
+   "at": "res/raw/camera_on.mp3",
+   "sha256": "faeb721a072575c96d1e140aaecd469bf3f7278347596968dddf22fdb65005bf"
+  },
+  "assets/sounds/hang_status_select.mp3": {
+   "at": "res/raw/hang_status_select.mp3",
+   "sha256": "0536123154fb7455e5bcbe5201b5d87f47329d433f26956562df24cfe011db8b"
+  },
+  "assets/sounds/mention1.mp3": {
+   "at": "res/raw/mention1.mp3",
+   "sha256": "c97c6fe3f633b55e158b1a8d3b6cf44c0ee7f1adfadc26e90416e6e4efd893b7"
+  },
+  "assets/sounds/mention2.mp3": {
+   "at": "res/raw/mention2.mp3",
+   "sha256": "f414906a215f059675fcc3ec8dba7af9d71ab900e704fca04a8140b63db4d56c"
+  },
+  "assets/sounds/mention3.mp3": {
+   "at": "res/raw/mention3.mp3",
+   "sha256": "86e6a802ab36011f026d85ff84ab46e1f7e85fa90e910964f0cec27f4549299c"
+  },
+  "assets/sounds/message2.mp3": {
+   "at": "res/raw/message2.mp3",
+   "sha256": "5ecc0325b1ae87a55fecb33647af2535de26546d291afd47a6da263a14a0e72c"
+  },
+  "assets/sounds/message3.mp3": {
+   "at": "res/raw/message3.mp3",
+   "sha256": "295dccacbdb0728ffbb8b220a278a9f3384f5966fe9b1428f33518ffa2998505"
+  },
+  "assets/sounds/reconnect.mp3": {
+   "at": "res/raw/reconnect.mp3",
+   "sha256": "9a76b49638c4e1cfc60743d889c714ab0f5271c34746e92c97f1e5142a50cd35"
+  },
+  "assets/sounds/stream_ended.mp3": {
+   "at": "res/raw/stream_ended.mp3",
+   "sha256": "a724e183167405783122b997def6b3e6f53020957031224b27c434d6df8ef75f"
+  },
+  "assets/sounds/stream_started.mp3": {
+   "at": "res/raw/stream_started.mp3",
+   "sha256": "b5cb29d5d5cc0e8e22fa014bac4a1c2d601f6890ae6db1c18d4b6310283a3271"
+  },
+  "assets/sounds/stream_user_joined.mp3": {
+   "at": "res/raw/stream_user_joined.mp3",
+   "sha256": "3b51208e7559fc5b16a297cd8d882648fa7534adf706dfbd529c39266d132213"
+  },
+  "assets/sounds/stream_user_left.mp3": {
+   "at": "res/raw/stream_user_left.mp3",
+   "sha256": "be2f1374b1ec8137eaa7e11357aafe12a3f3e09c0ed759b5d11043e723992061"
+  },
+  "assets/sounds/user_join.mp3": {
+   "at": "res/raw/user_join.mp3",
+   "sha256": "d30746caf3e4675ae0d822d51461a9ad24832afa1e20179c3c2fc7b50b911a26"
+  },
+  "assets/sounds/user_leave.mp3": {
+   "at": "res/raw/user_leave.mp3",
+   "sha256": "9fd71c2d8112c82a7fb316602bb1645bc65f5edfa260110bbaae80090fbe9df0"
+  },
+  "assets/sounds/user_moved.mp3": {
+   "at": "res/raw/user_moved.mp3",
+   "sha256": "af782dabdba6ff3b9c90b0be29274cf964167e6d6125db1e4c9e235bee8eed51"
+  }
+ }
+}

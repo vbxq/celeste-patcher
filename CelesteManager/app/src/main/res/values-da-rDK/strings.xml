@@ -115,7 +115,6 @@
     <string name="settings_app_icon_description">Bruger Celeste ikonet i stedet for Discords</string>
     <string name="settings_advanced">Fremskreden</string>
     <string name="settings_advanced_description">Modify downloading and installation</string>
-    <string name="settings_channel">Slip kanal</string>
     <string name="settings_mirror">Hent spejl</string>
     <string name="settings_auto_clear_cache">Ryd cache automatisk</string>
     <string name="settings_auto_clear_cache_description">Rydder cachen, når Discord får en opdatering</string>
@@ -131,9 +130,6 @@
     <string name="settings_logs_alternate_lines">Alternate lines</string>
     <string name="settings_logs_line_wrap">Wrap lines</string>
     <string name="update_description">CelesteManager version %1$s er nu tilgængelig!</string>
-    <string name="channel_stable">Stabil</string>
-    <string name="channel_beta">Beta</string>
-    <string name="channel_alpha">Alfa</string>
     <string name="label_github">Github</string>
     <string name="label_discord">Discord</string>
     <string name="label_team">Hold</string>

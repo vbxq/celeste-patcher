@@ -47,13 +47,15 @@ class PicturesStep : Step() {
     }
 
     private fun replace(runner: StepRunner, apk: File, ours: Map<String, () -> ByteArray>) {
-        val theirs = ZipReader(apk).use { it.entryNames.toHashSet() }
-        val (known, gone) = ours.keys.partition { it in theirs }
-        if (gone.isNotEmpty()) runner.logger.e("Not in ${apk.name} any more: ${gone.joinToString()}")
+        // from one version to the next a picture changes from png to webp under the same name; android reads what is inside
+        val theirs = ZipReader(apk).use { it.entryNames.associateBy { path -> path.substringBeforeLast('.') } }
+        val (known, gone) = ours.keys.partition { it.substringBeforeLast('.') in theirs }
+        if (gone.isNotEmpty()) runner.logger.e("LOST pictures, not in ${apk.name} any more: ${gone.joinToString()}")
         ZipWriter(apk, /* append = */ true).use { zip ->
             for (path in known) {
-                zip.deleteEntry(path)
-                zip.writeEntry(path, ours.getValue(path)())
+                val place = theirs.getValue(path.substringBeforeLast('.'))
+                zip.deleteEntry(place)
+                zip.writeEntry(place, ours.getValue(path)())
             }
         }
         runner.logger.i("${known.size} pictures replaced in ${apk.name}")

@@ -1,7 +1,5 @@
 package gg.celeste.manager.utils
 
-import androidx.annotation.StringRes
-import gg.celeste.manager.R
 import java.io.Serializable
 
 data class DiscordVersion(
@@ -10,16 +8,10 @@ data class DiscordVersion(
     val type: Type
 ) : Serializable, Comparable<DiscordVersion> {
 
-    // newest build each channel was verified against; a newer upstream build is offered only once the hooks are revalidated
-    enum class Type(val label: String, @StringRes val labelRes: Int, val maxValidatedVersionCode: Int?) {
-        STABLE("Stable", R.string.channel_stable, 354012),
-        BETA("Beta", R.string.channel_beta, null),
-        ALPHA("Alpha", R.string.channel_alpha, null)
-    }
-
-    fun coerceAtMostValidated(): DiscordVersion {
-        val max = type.maxValidatedVersionCode ?: return this
-        return if (toVersionCode().toInt() > max) fromVersionCode(max.toString()) ?: this else this
+    enum class Type(val label: String) {
+        STABLE("Stable"),
+        BETA("Beta"),
+        ALPHA("Alpha")
     }
 
     override fun compareTo(other: DiscordVersion): Int =
@@ -30,6 +22,9 @@ data class DiscordVersion(
     fun toVersionCode() = "$major${type.ordinal}${if (minor < 10) 0 else ""}${minor}"
 
     companion object {
+
+        // the version of Discord that Celeste is made of: tools/try-discord.py tries another one, then it is changed here and nowhere else
+        val BASE = DiscordVersion(359, 24, Type.STABLE)
 
         fun fromVersionCode(string: String): DiscordVersion? = with(string) {
             if (length < 4) return@with null

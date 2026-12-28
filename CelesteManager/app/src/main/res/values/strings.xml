@@ -32,10 +32,13 @@
     <string name="step_dl_lib">Downloading libraries apk</string>
     <string name="step_dl_lang">Downloading language apk</string>
     <string name="step_dl_res">Downloading resources apk</string>
+    <string name="step_dl_packs">Downloading sounds and fonts</string>
     <string name="step_dl_vd">Downloading Celeste module</string>
 
     <string name="step_change_icon">Changing app icon</string>
     <string name="step_patch_manifests">Patching app manifests</string>
+    <string name="step_add_packs">Adding sounds and fonts</string>
+    <string name="step_leave_out">Leaving out what Celeste does not run</string>
     <string name="step_pictures">Drawing the fox</string>
     <string name="step_rebrand">Rebranding to Celeste</string>
     <string name="step_phone_notices">Turning on notifications</string>
@@ -137,7 +140,6 @@
 
     <string name="settings_advanced">Advanced</string>
     <string name="settings_advanced_description">Modify downloading and installation</string>
-    <string name="settings_channel">Release channel</string>
     <string name="settings_mirror">Download mirror</string>
     <string name="settings_auto_clear_cache">Clear cache automatically</string>
     <string name="settings_auto_clear_cache_description">Clears cache when Discord gets an update</string>
@@ -159,9 +161,6 @@
 
     <string name="update_description">CelesteManager version %1$s is now available!</string>
 
-    <string name="channel_stable">Stable</string>
-    <string name="channel_beta">Beta</string>
-    <string name="channel_alpha">Alpha</string>
 
     <string name="label_github">Github</string>
     <string name="label_discord">Discord</string>

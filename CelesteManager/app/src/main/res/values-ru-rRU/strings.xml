@@ -115,7 +115,6 @@
     <string name="settings_app_icon_description">Использует иконку Celeste вместо Discord</string>
     <string name="settings_advanced">Дополнительные</string>
     <string name="settings_advanced_description">Изменить скачивание и установку</string>
-    <string name="settings_channel">Канал выпуска</string>
     <string name="settings_mirror">Зеркало скачивания</string>
     <string name="settings_auto_clear_cache">Очищать кеш автоматически</string>
     <string name="settings_auto_clear_cache_description">Очищает кеш, когда Discord получает обновление</string>
@@ -131,9 +130,6 @@
     <string name="settings_logs_alternate_lines">Альтернативные строки</string>
     <string name="settings_logs_line_wrap">Перенос строк</string>
     <string name="update_description">Доступна версия %1$s для CelesteManager!</string>
-    <string name="channel_stable">Стабильный</string>
-    <string name="channel_beta">Бета</string>
-    <string name="channel_alpha">Альфа</string>
     <string name="label_github">Github</string>
     <string name="label_discord">Discord</string>
     <string name="label_team">Команда</string>

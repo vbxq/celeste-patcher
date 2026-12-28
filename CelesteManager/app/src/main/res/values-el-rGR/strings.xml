@@ -115,7 +115,6 @@
     <string name="settings_app_icon_description">Χρησιμοποίηση του εικονιδίου Celeste αντί του Discord</string>
     <string name="settings_advanced">Για προχωρημένους</string>
     <string name="settings_advanced_description">Modify downloading and installation</string>
-    <string name="settings_channel">Κανάλι κυκλοφορίας</string>
     <string name="settings_mirror">Λήψη mirror</string>
     <string name="settings_auto_clear_cache">Αυτόματη εκκαθάριση προσωρινής μνήμης</string>
     <string name="settings_auto_clear_cache_description">Καθαρίζει την προσωρινή μνήμη όταν το Discord λαμβάνει μια ενημέρωση</string>
@@ -131,9 +130,6 @@
     <string name="settings_logs_alternate_lines">Alternate lines</string>
     <string name="settings_logs_line_wrap">Wrap lines</string>
     <string name="update_description">Η έκδοση %1$s του CelesteManager είναι τώρα διαθέσιμη!</string>
-    <string name="channel_stable">Σταθερή</string>
-    <string name="channel_beta">Δοκιμαστική</string>
-    <string name="channel_alpha">Alpha</string>
     <string name="label_github">Github</string>
     <string name="label_discord">Discord</string>
     <string name="label_team">Ομάδα</string>

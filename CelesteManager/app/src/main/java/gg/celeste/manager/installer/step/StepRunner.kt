@@ -12,10 +12,13 @@ import gg.celeste.manager.domain.manager.PreferenceManager
 import gg.celeste.manager.installer.step.download.DownloadBaseStep
 import gg.celeste.manager.installer.step.download.DownloadLangStep
 import gg.celeste.manager.installer.step.download.DownloadLibsStep
+import gg.celeste.manager.installer.step.download.DownloadPacksStep
 import gg.celeste.manager.installer.step.download.DownloadResourcesStep
 import gg.celeste.manager.installer.step.download.DownloadCelesteStep
 import gg.celeste.manager.installer.step.installing.InstallStep
 import gg.celeste.manager.installer.step.patching.AddCelesteStep
+import gg.celeste.manager.installer.step.patching.AddPacksStep
+import gg.celeste.manager.installer.step.patching.LeaveOutStep
 import gg.celeste.manager.installer.step.patching.PatchInviteLinksStep
 import gg.celeste.manager.installer.step.patching.PatchManifestsStep
 import gg.celeste.manager.installer.step.patching.PhoneNoticesStep
@@ -42,7 +45,7 @@ import java.io.File
  */
 @Stable
 class StepRunner(
-    private val discordVersion: DiscordVersion
+    val discordVersion: DiscordVersion
 ): KoinComponent {
 
     private val preferenceManager: PreferenceManager by inject()
@@ -124,11 +127,14 @@ class StepRunner(
         add(DownloadLibsStep(discordCacheDir, patchedDir, discordVersion.toVersionCode()))
         add(DownloadLangStep(discordCacheDir, patchedDir, discordVersion.toVersionCode()))
         add(DownloadResourcesStep(discordCacheDir, patchedDir, discordVersion.toVersionCode()))
+        add(DownloadPacksStep(cacheDir))
         add(DownloadCelesteStep(patchedDir))
 
         // Patching
         if (preferenceManager.patchIcon) add(ReplaceIconStep())
+        add(LeaveOutStep())
         add(PicturesStep())
+        add(AddPacksStep())
         add(PatchManifestsStep())
         add(RebrandStringsStep())
         add(PatchInviteLinksStep())

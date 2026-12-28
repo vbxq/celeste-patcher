@@ -16,6 +16,8 @@ import gg.celeste.manager.installer.step.StepStatus
 import gg.celeste.manager.utils.mainThread
 import gg.celeste.manager.utils.showToast
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.koin.core.component.inject
 import java.io.File
 import kotlin.math.roundToInt
@@ -69,8 +71,8 @@ abstract class DownloadStep: Step() {
         val fileName = destination.name
         runner.logger.i("Checking if $fileName is cached")
         if (destination.exists()) {
-            runner.logger.i("Checking if $fileName isn't empty")
-            if (destination.length() > 0) {
+            val fault = runCatching { withContext(Dispatchers.IO) { verify() } }.exceptionOrNull()
+            if (fault == null) {
                 runner.logger.i("$fileName is cached")
                 cached = true
 
@@ -81,7 +83,7 @@ abstract class DownloadStep: Step() {
                 return
             }
 
-            runner.logger.i("Deleting empty file: $fileName")
+            runner.logger.e("The kept $fileName is not used", fault)
             destination.delete()
         }
 
@@ -99,12 +101,13 @@ abstract class DownloadStep: Step() {
             is DownloadResult.Success -> {
                 try {
                     runner.logger.i("Verifying downloaded file")
-                    verify()
+                    withContext(Dispatchers.IO) { verify() }
                     runner.logger.i("$fileName downloaded successfully")
                 } catch (t: Throwable) {
                     mainThread {
                         context.showToast(R.string.msg_download_verify_failed)
                     }
+                    destination.delete()
 
                     throw t
                 }

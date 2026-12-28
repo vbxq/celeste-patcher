@@ -115,7 +115,6 @@
     <string name="settings_app_icon_description">使用 Celeste 圖示代替 Discord 圖示</string>
     <string name="settings_advanced">進階</string>
     <string name="settings_advanced_description">修改下載與安裝</string>
-    <string name="settings_channel">發布通道</string>
     <string name="settings_mirror">下載鏡像</string>
     <string name="settings_auto_clear_cache">自動清除快取</string>
     <string name="settings_auto_clear_cache_description">當 Discord 更新時清除快取</string>
@@ -131,9 +130,6 @@
     <string name="settings_logs_alternate_lines">取代行線</string>
     <string name="settings_logs_line_wrap">換行線</string>
     <string name="update_description">CelesteManager 版本 %1$s 已可供使用！</string>
-    <string name="channel_stable">穩定版（Stable）</string>
-    <string name="channel_beta">測試版（Beta）</string>
-    <string name="channel_alpha">早期開發版（Alpha）</string>
     <string name="label_github">GitHub</string>
     <string name="label_discord">Discord</string>
     <string name="label_team">團隊</string>

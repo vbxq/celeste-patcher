@@ -22,6 +22,9 @@ class PreferenceManager(context: Context) :
 
     var discordVersion by stringPreference("discord_version", "")
 
+    /** the version Celeste is made of, or the one a developer asks for */
+    val targetVersion get() = DiscordVersion.fromVersionCode(discordVersion) ?: DiscordVersion.BASE
+
     var moduleVersion by stringPreference("module_version", "")
 
     var patchIcon by booleanPreference("patch_icon", true)
@@ -37,8 +40,6 @@ class PreferenceManager(context: Context) :
     var autoClearCache by booleanPreference("auto_clear_cache", true)
 
     var theme by enumPreference("theme", Theme.SYSTEM)
-
-    var channel by enumPreference("channel", DiscordVersion.Type.STABLE)
 
     var updateDuration by enumPreference("update_duration", UpdateCheckerDuration.HOURLY)
 

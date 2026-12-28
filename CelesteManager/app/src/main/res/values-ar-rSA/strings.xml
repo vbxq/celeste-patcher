@@ -115,7 +115,6 @@
     <string name="settings_app_icon_description">استخدم أيقونة Celeste بدلا من ديسكورد</string>
     <string name="settings_advanced">خيارات متقدمة</string>
     <string name="settings_advanced_description">Modify downloading and installation</string>
-    <string name="settings_channel">اصدار القناة</string>
     <string name="settings_mirror">تحميل بديل</string>
     <string name="settings_auto_clear_cache">مسح الذاكرة المؤقتة تلقائياً</string>
     <string name="settings_auto_clear_cache_description">مسح الذاكرة المؤقتة عندما يحصل ديسكورد على تحديث</string>
@@ -131,9 +130,6 @@
     <string name="settings_logs_alternate_lines">Alternate lines</string>
     <string name="settings_logs_line_wrap">Wrap lines</string>
     <string name="update_description">إصدار CelesteManager %1$s متاح الآن!</string>
-    <string name="channel_stable">مستقر</string>
-    <string name="channel_beta">تجريبي</string>
-    <string name="channel_alpha">نسخة أولية</string>
     <string name="label_github">Github</string>
     <string name="label_discord">Discord</string>
     <string name="label_team">الفريق</string>

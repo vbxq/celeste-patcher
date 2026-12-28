@@ -1,22 +1,15 @@
 package gg.celeste.manager.installer.step.patching
 
-import android.content.Context
 import gg.celeste.manager.R
 import gg.celeste.manager.installer.step.Step
 import gg.celeste.manager.installer.step.StepGroup
 import gg.celeste.manager.installer.step.StepRunner
 import gg.celeste.manager.installer.step.download.DownloadBaseStep
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
-import org.koin.core.component.inject
-import java.io.FileNotFoundException
+import gg.celeste.manager.installer.util.HermesText
 import java.io.RandomAccessFile
-import java.security.MessageDigest
 import java.util.zip.CRC32
 
 class PatchInviteLinksStep : Step() {
-
-    private val context: Context by inject()
 
     override val group = StepGroup.PATCHING
     override val nameRes = R.string.step_patch_invites
@@ -43,39 +36,16 @@ class PatchInviteLinksStep : Step() {
             raf.readFully(bundle)
 
             val changed = ArrayList<IntArray>()
-            // the places are those of one bundle, known by the sum it ends with
-            val sum = bundle.copyOfRange(loc.size - 20, loc.size).joinToString("") { "%02x".format(it) }
-            val spots = try {
-                context.assets.open("words/$sum.json").use { Json.decodeFromString<Words>(it.reader().readText()).spots }
-            } catch (e: FileNotFoundException) {
-                runner.logger.e("The sentences of this bundle ($sum) are not known, they keep Discord's name")
-                emptyList()
-            }
-            changed += rename(bundle, spots)
-            runner.logger.i("Bundle: Celeste in ${spots.size} sentences")
+            val text = HermesText(bundle)
+            val spots = text.sentences("Discord")
+            changed += text.write(spots, "Celeste")
+            runner.logger.i("Bundle: Celeste in ${spots.size} places of its sentences")
             for ((from, to) in patches) {
-                val needle = from.toByteArray(Charsets.US_ASCII)
-                val repl = to.toByteArray(Charsets.US_ASCII)
-                require(needle.size == repl.size) { "Hermes patch '$from'->'$to' must be same length" }
-                var n = 0
-                var i = indexOf(bundle, needle, 0)
-                while (i >= 0) {
-                    System.arraycopy(repl, 0, bundle, i, repl.size)
-                    changed.add(intArrayOf(i, repl.size))
-                    n++
-                    i = indexOf(bundle, needle, i + needle.size)
-                }
-                runner.logger.i("Bundle: '$from' -> '$to' x$n")
+                val places = text.replaceEverywhere(from, to)
+                changed += places
+                runner.logger.i("Bundle: '$from' -> '$to' x${places.size}")
             }
-
-            if (changed.isEmpty()) {
-                runner.logger.i("No invite links found in bundle, nothing to patch")
-                return
-            }
-
-            val md = MessageDigest.getInstance("SHA-1")
-            md.update(bundle, 0, loc.size - 20)
-            System.arraycopy(md.digest(), 0, bundle, loc.size - 20, 20)
+            changed += text.sign()
 
             val crc = CRC32().apply { update(bundle) }.value
 
@@ -83,17 +53,12 @@ class PatchInviteLinksStep : Step() {
                 raf.seek(loc.dataOffset + c[0])
                 raf.write(bundle, c[0], c[1])
             }
-            raf.seek(loc.dataOffset + loc.size - 20)
-            raf.write(bundle, loc.size - 20, 20)
             writeIntLE(raf, loc.localCrcOffset, crc)
             writeIntLE(raf, loc.centralCrcOffset, crc)
 
-            runner.logger.i("Patched ${changed.size} invite occurrence(s) in place, CRC + SHA-1 footer updated")
+            runner.logger.i("Patched ${changed.size} places of the bundle, its sums follow")
         }
     }
-
-    @Serializable
-    private class Words(val spots: List<List<Int>>)
 
     private class EntryLoc(
         val dataOffset: Long,
@@ -101,17 +66,6 @@ class PatchInviteLinksStep : Step() {
         val localCrcOffset: Long,
         val centralCrcOffset: Long,
     )
-
-    companion object {
-        /** writes Celeste where Discord stands; a spot is an offset and the bytes of a letter, 1 or 2 */
-        fun rename(bundle: ByteArray, spots: List<List<Int>>): List<IntArray> = spots.map { (at, wide) ->
-            val letters = if (wide == 2) Charsets.UTF_16LE else Charsets.ISO_8859_1
-            val name = "Celeste".toByteArray(letters)
-            require(String(bundle, at, name.size, letters) == "Discord") { "No name at $at of the bundle" }
-            name.copyInto(bundle, at)
-            intArrayOf(at, name.size)
-        }
-    }
 
     private fun locateStoredEntry(raf: RandomAccessFile, name: String): EntryLoc? {
         val nameBytes = name.toByteArray(Charsets.UTF_8)
@@ -180,28 +134,6 @@ class PatchInviteLinksStep : Step() {
             p += 46 + fnLen + exLen + cmLen
         }
         return null
-    }
-
-    private fun indexOf(hay: ByteArray, needle: ByteArray, from: Int): Int {
-        val first = needle[0]
-        val last = hay.size - needle.size
-        var i = from
-        while (i <= last) {
-            if (hay[i] == first) {
-                var m = true
-                var j = 1
-                while (j < needle.size) {
-                    if (hay[i + j] != needle[j]) {
-                        m = false
-                        break
-                    }
-                    j++
-                }
-                if (m) return i
-            }
-            i++
-        }
-        return -1
     }
 
     private fun readIntLE(b: ByteArray, o: Int): Int =

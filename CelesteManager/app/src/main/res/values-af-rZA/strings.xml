@@ -115,7 +115,6 @@
     <string name="settings_app_icon_description">Gebruik die Celeste-ikoon in plaas van Discord s\'n</string>
     <string name="settings_advanced">Gevorderd</string>
     <string name="settings_advanced_description">Modify downloading and installation</string>
-    <string name="settings_channel">Stel kanaal vry</string>
     <string name="settings_mirror">Laai spieël af</string>
     <string name="settings_auto_clear_cache">Vee kas outomaties uit</string>
     <string name="settings_auto_clear_cache_description">Vee kas uit wanneer Discord \'n opdatering kry</string>
@@ -131,9 +130,6 @@
     <string name="settings_logs_alternate_lines">Alternate lines</string>
     <string name="settings_logs_line_wrap">Wrap lines</string>
     <string name="update_description">Celeste Bestuurder weergawe %1$s is nou beskikbaar!</string>
-    <string name="channel_stable">Stabiel</string>
-    <string name="channel_beta">Beta</string>
-    <string name="channel_alpha">Alfa</string>
     <string name="label_github">Github</string>
     <string name="label_discord">Onenigheid</string>
     <string name="label_team">Span</string>

@@ -18,14 +18,12 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import gg.celeste.manager.R
 import gg.celeste.manager.domain.manager.PreferenceManager
-import gg.celeste.manager.ui.components.settings.SettingsItemChoice
 import gg.celeste.manager.ui.components.settings.SettingsSwitch
 import gg.celeste.manager.ui.components.settings.SettingsTextField
 import gg.celeste.manager.utils.DimenUtils
@@ -36,7 +34,6 @@ class CustomizationSettings: Screen {
     @Composable
     @OptIn(ExperimentalMaterial3Api::class)
     override fun Content() {
-        val ctx = LocalContext.current
         val prefs: PreferenceManager = koinInject()
         val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
@@ -65,17 +62,6 @@ class CustomizationSettings: Screen {
                     pref = prefs.patchIcon,
                     onPrefChange = {
                         prefs.patchIcon = it
-                    }
-                )
-
-                SettingsItemChoice(
-                    label = stringResource(R.string.settings_channel),
-                    pref = prefs.channel,
-                    labelFactory = {
-                        ctx.getString(it.labelRes)
-                    },
-                    onPrefChange = {
-                        prefs.channel = it
                     }
                 )
             }

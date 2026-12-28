@@ -115,7 +115,6 @@
     <string name="settings_app_icon_description">Discord\'unki yerine Celeste\'nın simgesini kullanır</string>
     <string name="settings_advanced">Gelişmiş</string>
     <string name="settings_advanced_description">İndirmeyi ve kurulumu ayarlayın</string>
-    <string name="settings_channel">Yayın kanalı</string>
     <string name="settings_mirror">Alternatif indirme</string>
     <string name="settings_auto_clear_cache">Önbelleği otomatik olarak temizle</string>
     <string name="settings_auto_clear_cache_description">Discord güncelleme aldığında önbelleği temizler</string>
@@ -131,9 +130,6 @@
     <string name="settings_logs_alternate_lines">Satırları ayır</string>
     <string name="settings_logs_line_wrap">Satırları kaydır</string>
     <string name="update_description">CelesteManager sürüm %1$s yayınlandı!</string>
-    <string name="channel_stable">Kararlı</string>
-    <string name="channel_beta">Beta</string>
-    <string name="channel_alpha">Alfa</string>
     <string name="label_github">GitHub</string>
     <string name="label_discord">Discord</string>
     <string name="label_team">Ekip</string>

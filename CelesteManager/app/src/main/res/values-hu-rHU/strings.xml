@@ -115,7 +115,6 @@
     <string name="settings_app_icon_description">A Celeste ikon használata a Discord ikonja helyett</string>
     <string name="settings_advanced">Haladó</string>
     <string name="settings_advanced_description">Letöltés és telepítés módosítása</string>
-    <string name="settings_channel">Kiadási csatorna</string>
     <string name="settings_mirror">Letöltési tükör</string>
     <string name="settings_auto_clear_cache">A gyorsítótár automatikus törlése</string>
     <string name="settings_auto_clear_cache_description">Törli a gyorsítótárat, amikor a Discordhoz elérhető frissítés</string>
@@ -131,9 +130,6 @@
     <string name="settings_logs_alternate_lines">Alternatív sorok</string>
     <string name="settings_logs_line_wrap">Felhúzott vonalak</string>
     <string name="update_description">A CelesteManager %1$s verziója már elérhető!</string>
-    <string name="channel_stable">Stabil</string>
-    <string name="channel_beta">Béta</string>
-    <string name="channel_alpha">Alpha</string>
     <string name="label_github">Github</string>
     <string name="label_discord">Discord</string>
     <string name="label_team">Csapat</string>

@@ -115,7 +115,6 @@
     <string name="settings_app_icon_description">使用 Celeste 图标代替 Discord 图标</string>
     <string name="settings_advanced">高级</string>
     <string name="settings_advanced_description">修改下载和安装</string>
-    <string name="settings_channel">发布通道</string>
     <string name="settings_mirror">下载镜像</string>
     <string name="settings_auto_clear_cache">自动清除缓存</string>
     <string name="settings_auto_clear_cache_description">当 Discord 更新时清除缓存</string>
@@ -131,9 +130,6 @@
     <string name="settings_logs_alternate_lines">备用路线</string>
     <string name="settings_logs_line_wrap">Wrap路线</string>
     <string name="update_description">CelesteManager 版本 %1$s 已可供使用！</string>
-    <string name="channel_stable">稳定版</string>
-    <string name="channel_beta">测试版</string>
-    <string name="channel_alpha">早期开发版</string>
     <string name="label_github">GitHub</string>
     <string name="label_discord">Discord</string>
     <string name="label_team">我们的团队</string>

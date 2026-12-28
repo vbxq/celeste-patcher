@@ -115,7 +115,6 @@
     <string name="settings_app_icon_description">Discord 아이콘 대신 Celeste 아이콘을 사용해요</string>
     <string name="settings_advanced">고급</string>
     <string name="settings_advanced_description">Modify downloading and installation</string>
-    <string name="settings_channel">릴리스 채널</string>
     <string name="settings_mirror">미러 버전 다운로드</string>
     <string name="settings_auto_clear_cache">자동으로 캐시 비우기</string>
     <string name="settings_auto_clear_cache_description">Discord 업데이트가 있을 경우 자동으로 캐시를 비워요</string>
@@ -131,9 +130,6 @@
     <string name="settings_logs_alternate_lines">Alternate lines</string>
     <string name="settings_logs_line_wrap">Wrap lines</string>
     <string name="update_description">지금 CelesteManager 버전 %1$s이 사용 가능해요!</string>
-    <string name="channel_stable">안정화 버전</string>
-    <string name="channel_beta">베타 버전</string>
-    <string name="channel_alpha">알파 버전</string>
     <string name="label_github">Github</string>
     <string name="label_discord">Discord</string>
     <string name="label_team">팀</string>
