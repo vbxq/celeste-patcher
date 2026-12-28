@@ -24,6 +24,7 @@ export interface Settings {
   };
   pinnedPlugins: string[];
   experimentsConfirmed?: boolean;
+  appUpdateSaid?: string;
   appUpdateSaidAt?: number;
 }
 

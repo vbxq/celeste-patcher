@@ -4,10 +4,10 @@ import { useSettings } from "@api/settings";
 import { openAlert } from "@api/ui/alerts";
 import { logger } from "@lib/utils/logger";
 import { AlertActionButton, AlertActions, AlertModal } from "@metro/common/components";
-import { Linking, Platform } from "react-native";
+import { AppState, Linking, Platform } from "react-native";
 
 // the app of the iphone keeps the script with the higher number, of the one it came with and the newest release's: raise it with each release
-export const SCRIPT = "celeste-script:6";
+export const SCRIPT = "celeste-script:7";
 
 // what the release this script goes out with holds: CelesteXposed's versionName, the VERSION of the iphone's app
 const NEWEST = {
@@ -40,10 +40,13 @@ export default function tellOldApp() {
     const newest = NEWEST[Platform.OS as keyof typeof NEWEST];
     if (!newest || !isPyonLoader() || !has) return;
     if (!older(has, newest.version) && !(Number(NativeClientInfoModule.getConstants().Build) < newest.discord)) return;
+    let open = false;
     const tell = () => {
-        const { appUpdateSaidAt = 0, updateSettings } = useSettings.getState();
-        if (Date.now() - appUpdateSaidAt < DAY) return;
-        updateSettings({ appUpdateSaidAt: Date.now() });
+        const { appUpdateSaid, appUpdateSaidAt = 0, updateSettings } = useSettings.getState();
+        const since = Date.now() - appUpdateSaidAt;
+        // a time to come was noted by a clock that has been put right since
+        if (open || (appUpdateSaid === newest.version && since >= 0 && since < DAY)) return;
+        open = true;
         openAlert("celeste-app-update", <AlertModal
             title="A new Celeste is out"
             content={newest.how}
@@ -52,7 +55,17 @@ export default function tellOldApp() {
                 <AlertActionButton text="Later" variant="secondary" />
             </AlertActions>}
         />);
+        // a start that ends at once has shown it to nobody
+        setTimeout(() => {
+            open = false;
+            updateSettings({ appUpdateSaid: newest.version, appUpdateSaidAt: Date.now() });
+        }, 5000);
     };
-    if (useSettings.persist.hasHydrated()) tell();
-    else useSettings.persist.onFinishHydration(tell);
+    const listen = () => {
+        // a notice starts the app without a screen: what is told then is seen by nobody
+        if (AppState.currentState === "active") tell();
+        AppState.addEventListener("change", state => { if (state === "active") tell(); });
+    };
+    if (useSettings.persist.hasHydrated()) listen();
+    else useSettings.persist.onFinishHydration(listen);
 }
