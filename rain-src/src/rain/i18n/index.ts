@@ -4,6 +4,7 @@ import { findByNameLazy, findByStoreName } from "@metro/wrappers";
 import { PrimitiveType } from "intl-messageformat";
 
 import langDefault from "./default.json";
+import langFr from "./fr.json";
 
 const IntlMessageFormat = findByNameLazy(
     "MessageFormat",
@@ -14,54 +15,21 @@ type I18nKey = keyof typeof langDefault;
 let _currentLocale: string | null = null;
 let _lastSetLocale: string | null = null;
 
-const _loadedLocale = new Set<string>();
-const _loadedStrings = {} as Record<string, typeof langDefault>;
-
 export const Strings = new Proxy(
     {},
     {
         get: (_t, prop: keyof typeof langDefault) => {
-            if (_currentLocale && _loadedStrings[_currentLocale]?.[prop]) {
-                return _loadedStrings[_currentLocale]?.[prop];
-            }
-            return langDefault[prop];
+            return (_currentLocale && LANGUAGES[_currentLocale]?.[prop]) || langDefault[prop];
         },
     },
 ) as Record<I18nKey, string>;
 
-const languageMap: Record<string, string> = {
-    "nl-NL": "nl",
-    "de-DE": "de",
-};
+// the texts come with the script, a language that is not here reads the english ones
+const LANGUAGES: Record<string, Partial<typeof langDefault>> = { en: langDefault, fr: langFr };
 
-function fetchLocale(locale: string) {
-    const resolvedLocale = (_lastSetLocale = languageMap[locale] ?? locale);
-
-    logger.log("[i18n] fetchLocale called:", locale, "->", resolvedLocale);
-
-    if (!_loadedLocale.has(resolvedLocale)) {
-        _loadedLocale.add(resolvedLocale);
-
-        if (resolvedLocale.toLowerCase().startsWith("en")) {
-            // use local default.json for english
-            logger.log("[i18n] Using local default.json for English locale");
-            _loadedStrings[resolvedLocale] = langDefault;
-            _currentLocale = resolvedLocale;
-        } else {
-            fetch(`https://codeberg.org/raincord/i18n/raw/branch/main/locales/${resolvedLocale}.json`)
-                .then(r => r.json())
-                .then(strings => {
-                    logger.log("[i18n] Loaded strings for:", resolvedLocale);
-                    _loadedStrings[resolvedLocale] = strings;
-                    _currentLocale = resolvedLocale;
-                })
-                .catch(e =>
-                    logger.error(`[i18n] Error fetching strings for ${resolvedLocale}: ${e}`),
-                );
-        }
-    } else {
-        _currentLocale = resolvedLocale;
-    }
+function setLocale(locale: string) {
+    _lastSetLocale = locale;
+    _currentLocale = locale.toLowerCase().split("-")[0];
 }
 
 export function initFetchI18nStrings() {
@@ -92,7 +60,7 @@ export function initFetchI18nStrings() {
 
             if (locale) {
                 logger.log("[i18n] Using LocaleStore:", locale);
-                fetchLocale(locale);
+                setLocale(locale);
                 return true;
             }
 
@@ -124,7 +92,7 @@ export function initFetchI18nStrings() {
         logger.log("[i18n] Locale changed:", locale);
         if (locale) {
             logger.log("[i18n] Found locale in event:", locale);
-            fetchLocale(locale);
+            setLocale(locale);
         }
     };
 

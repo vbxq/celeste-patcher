@@ -5,7 +5,6 @@ import { Codeblock, ErrorBoundary } from "@api/ui/components";
 import { createStyles } from "@api/ui/styles";
 import { tokens } from "@metro/common";
 import { Button, Card, SafeAreaProvider, SafeAreaView, Text } from "@metro/common/components";
-import { checkForUpdate, downloadUpdate } from "@rain/pages/Updater";
 import { ScrollView, View } from "react-native";
 
 import ErrorComponentStackCard from "./ErrorComponentStackCard";
@@ -36,7 +35,7 @@ export default function ErrorBoundaryScreen(props: {
             <SafeAreaView style={styles.container}>
                 <View style={{ gap: 4 }}>
                     <Text variant="display-lg">Uh oh.</Text>
-                    <Text variant="text-md/normal">A crash occurred while rendering a component. This could be caused by Rain or Discord itself.</Text>
+                    <Text variant="text-md/normal">A crash occurred while rendering a component. Reloading usually helps.</Text>
                     <Text variant="text-sm/normal" color="text-muted">{debugInfo.os.name}; {debugInfo.discord.build} ({debugInfo.discord.version}); {debugInfo.rain.version}</Text>
                 </View>
                 <ScrollView fadingEdgeLength={56} contentContainerStyle={{ gap: 12 }} style={{ paddingTop: 30 }}>
@@ -45,9 +44,8 @@ export default function ErrorBoundaryScreen(props: {
                     {isComponentStack(props.error) ? <ErrorComponentStackCard componentStack={props.error.componentStack} /> : null}
                 </ScrollView>
                 <Card style={{ gap: 6 }}>
-                    <Button text="Reload Discord" onPress={() => BundleUpdaterManager.reload()} />
+                    <Button text="Reload Celeste" onPress={() => BundleUpdaterManager.reload()} />
                     {!safeMode && <Button text="Reload in Safe Mode" onPress={() => updateSettings({ safeMode: true })} />}
-                    {checkForUpdate() && <Button text="Download latest Rain update" onPress={() => { downloadUpdate(); BundleUpdaterManager.reload(); }} />}
                     <Button variant="destructive" text="Retry Render" onPress={() => props.rerender()} />
                 </Card>
             </SafeAreaView>

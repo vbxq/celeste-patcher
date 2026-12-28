@@ -6,6 +6,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, "../../..");
 const pluginsDirectoryPath = path.join(projectRoot, "src/plugins");
 
+// left out: they look people up by their Discord id on somebody else's server, or sign in with Discord
+const LEFT_OUT = new Set(["animatedprofiles", "customeffects", "decor", "globalbadges", "reviewdb", "_core/badges", "_core/cloudsync"]);
+
 // @ts-ignore
 async function gatherPlugins(plugins = [], dir = pluginsDirectoryPath, relativePath = "") {
     try {
@@ -21,7 +24,7 @@ async function gatherPlugins(plugins = [], dir = pluginsDirectoryPath, relativeP
                 
                 if (baseName.startsWith("_") || baseName.startsWith(".")) {
                     await gatherPlugins(plugins, pluginPath, newRelativePath);
-                } else {
+                } else if (!LEFT_OUT.has(newRelativePath)) {
                     const pluginId = newRelativePath
                         .split("/")
                         .map(segment => segment.replace(/^[._]/, ""))

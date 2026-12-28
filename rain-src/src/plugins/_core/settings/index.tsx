@@ -1,16 +1,13 @@
 import { findAssetId } from "@api/assets";
 import { patchAssets } from "@api/assets/patches";
 import { useSettings } from "@api/settings";
-import { resolveSemanticColor, semanticColors } from "@api/ui/components/color";
-import { RainIcon } from "@assets";
 import { findByPropsLazy } from "@metro";
 import { definePlugin } from "@plugins";
 import { Developers } from "@rain/Developers";
 import { Strings } from "@rain/i18n";
-import { checkForUpdate } from "@rain/pages/Updater";
 import { version } from "rain-build-info";
 import React, { lazy } from "react";
-import { Image, type ImageURISource } from "react-native";
+import type { ImageURISource } from "react-native";
 
 import { patchTabsUI } from "./patches/tabs";
 import settings from "./settings";
@@ -32,17 +29,14 @@ export default definePlugin({
 function initSettings() {
     // todo: i18n ALL of settings
     registerSection({
-        name: "Rain",
+        name: "Celeste",
         items: [
             {
                 key: "RAIN",
                 title: () => Strings.RAIN,
-                icon: { uri: RainIcon },
+                icon: findAssetId("Discord"),
                 render: () => import("@rain/pages/Rain"),
-                useTrailing: () => {
-                    if (checkForUpdate()) return <Image source={findAssetId("ic_warning_24px")} style={{ width: 26, height: 26, tintColor: resolveSemanticColor(semanticColors.STATUS_WARNING) }} />;
-                    return `(${version})`;
-                }
+                useTrailing: () => `(${version})`,
             },
             {
                 key: "RAIN_PLUGINS",
@@ -56,18 +50,7 @@ function initSettings() {
                 icon: findAssetId("PaintPaletteIcon"),
                 render: () => import("@rain/pages/Themes"),
             },
-            {
-                key: "RAIN_FONTS",
-                title: () => Strings.FONTS,
-                icon: findAssetId("LettersIcon"),
-                render: () => import("@rain/pages/Fonts"),
-            },
-            {
-                key: "RAIN_CLOUDSYNC",
-                title: () => "Cloud Sync",
-                icon: findAssetId("CloudIcon"),
-                render: () => import("@rain/pages/CloudSync"),
-            },
+            // no page of fonts: the app of 352 and later has nothing left that the loader can give a font to
             {
                 key: "RAIN_DEVELOPER",
                 title: () => Strings.DEVELOPER,

@@ -3,17 +3,12 @@ import { getDebugInfo } from "@api/debug";
 import { BundleUpdaterManager } from "@api/native/modules";
 import { useSettings } from "@api/settings";
 import { openAlert } from "@api/ui/alerts";
-import { resolveSemanticColor, semanticColors } from "@api/ui/components/color";
-import { CodebergIcon, KofiIcon,RainIcon } from "@assets";
 import { Strings } from "@i18n";
-import { CODEBERG, DISCORD_SERVER, GITHUB, KOFI } from "@lib/info";
 import { NavigationNative } from "@metro/common";
-import { AlertActionButton, AlertActions, AlertModal, Stack, TableRow, TableRowGroup, TableSwitchRow, Text } from "@metro/common/components";
-import { Image, Linking, ScrollView, View } from "react-native";
+import { AlertActionButton, AlertActions, AlertModal, Stack, TableRow, TableRowGroup, TableSwitchRow } from "@metro/common/components";
+import { Linking, ScrollView } from "react-native";
 
-import Updater, { checkForUpdate } from "../Updater";
 import About from "./About";
-import { InfoCard } from "./components/InfoCard";
 import Developers from "./Developers";
 
 async function disableDevOnlyPlugins() {
@@ -42,39 +37,10 @@ export default function General() {
     return (
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 38 }}>
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
-                <View style={{ gap: 10 }}>
-                    <Text color="text-strong" variant="text-sm/semibold">{Strings.UPDATER}</Text>
-                    <InfoCard
-                        title={Strings.UPDATER}
-                        style={{ flex: 1 }}
-                        icon={<TableRow.Icon source={{ uri: RainIcon }} />}
-                        onPress={() =>
-                            navigation.push("RAIN_CUSTOM_PAGE", {
-                                title: Strings.UPDATER,
-                                render: () => <Updater />,
-                            })
-                        }
-                        trailing={
-                            (() => {
-                                if (checkForUpdate()) {
-                                    return (
-                                        <View >
-                                            <Image
-                                                source={findAssetId("ic_warning_24px")}
-                                                style={{ width: 32, height: 32, tintColor: resolveSemanticColor(semanticColors.STATUS_WARNING) }}
-                                            />
-                                        </View>
-                                    );
-                                }
-                                return `(${debugInfo.rain.version})`;
-                            })()
-                        }
-                    />
-                </View>
                 <TableRowGroup title={Strings.INFO}>
                     <TableRow
                         label={Strings.RAIN}
-                        icon={<TableRow.Icon source={{ uri: RainIcon }} />}
+                        icon={<TableRow.Icon source={findAssetId("Discord")!} />}
                         trailing={<TableRow.TrailingText text={debugInfo.rain.version} />}
                         onPress={() => {
                             easterEggTaps += 1;
@@ -85,7 +51,7 @@ export default function General() {
                     />
                     <TableRow
                         label={Strings.DISCORD}
-                        icon={<TableRow.Icon source={findAssetId("Discord")!} />}
+                        icon={<TableRow.Icon source={findAssetId("MobilePhoneIcon")!} />}
                         trailing={<TableRow.TrailingText text={`${debugInfo.discord.version} (${debugInfo.discord.build})`} />}
                     />
                     <TableRow
@@ -100,7 +66,7 @@ export default function General() {
                 </TableRowGroup>
                 <TableRowGroup title={Strings.SETTINGS}>
                     <TableRow
-                        label="Reload App"
+                        label={Strings.RELOAD_APP}
                         icon={<TableRow.Icon source={findAssetId("RetryIcon")!} />}
                         onPress={() => BundleUpdaterManager.reload()}
                     />
@@ -141,30 +107,6 @@ export default function General() {
                     />
                 </TableRowGroup>
                 <TableRowGroup title={Strings.RAIN_LINKS}>
-                    <TableRow
-                        arrow={true}
-                        label={Strings.DISCORD_SERVER}
-                        icon={<TableRow.Icon source={findAssetId("Discord")!} />}
-                        onPress={() => Linking.openURL(DISCORD_SERVER)}
-                    />
-                    <TableRow
-                        arrow={true}
-                        label={Strings.CODEBERG}
-                        icon={<TableRow.Icon source={{ uri: CodebergIcon }} />}
-                        onPress={() => Linking.openURL(CODEBERG)}
-                    />
-                    <TableRow
-                        arrow={true}
-                        label={Strings.GITHUB}
-                        icon={<TableRow.Icon source={findAssetId("img_account_sync_github_white")!} />}
-                        onPress={() => Linking.openURL(GITHUB)}
-                    />
-                    <TableRow
-                        arrow={true}
-                        label={Strings.KOFI}
-                        icon={<TableRow.Icon source={{ uri: KofiIcon }} />}
-                        onPress={() => Linking.openURL(KOFI)}
-                    />
                     <TableRow
                         arrow={true}
                         label={Strings.DEVELOPERS}

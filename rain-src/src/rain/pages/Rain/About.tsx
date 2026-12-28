@@ -1,5 +1,4 @@
 import { getDebugInfo } from "@api/debug";
-import { RainIcon } from "@assets";
 import { Strings } from "@i18n";
 import { Stack, TableRowGroup } from "@metro/common/components";
 import { Platform, ScrollView } from "react-native";
@@ -13,12 +12,12 @@ export default function About() {
         {
             label: Strings.RAIN,
             version: debugInfo.rain.version,
-            icon: { uri: RainIcon },
+            icon: "Discord",
         },
         {
             label: Strings.DISCORD,
             version: `${debugInfo.discord.version} (${debugInfo.discord.build})`,
-            icon: "Discord",
+            icon: "MobilePhoneIcon",
         },
         {
             label: Strings.REACT,
