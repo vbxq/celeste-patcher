@@ -270,7 +270,7 @@ def install(phone, version, discord, files):
 def look(phone, name, seconds=25):
     """a cold start; what the app shows and what its log says is broken"""
     phone.sh(f"am force-stop {APP}")
-    phone.adb("logcat", "-c")
+    phone.adb("logcat", "-b", "main,system", "-c")
     phone.launch()
     time.sleep(seconds)
     words = phone.words()
@@ -288,7 +288,10 @@ def play(phone, files, account):
     say("\n## The application")
     for p in ("POST_NOTIFICATIONS", "CAMERA", "RECORD_AUDIO"):
         phone.sh(f"pm grant {APP} android.permission.{p}")
-    look(phone, "3_first_start", 40)
+    phone.adb("logcat", "-b", "crash", "-c")
+    words, log = look(phone, "3_first_start", 40)
+    lost = {re.sub(r"^LOST: ", "", x) for x in re.findall(r"LOST: .*", log)}
+    good("the first start after the installation", bool(words) and not BROKEN.search(words) and not lost - known(), "; ".join(sorted(lost - known())) or "3_first_start.png")
     # the script of these files, not the published one; with its etag kept the app does not fetch the other
     cache = f"/data/user/0/{APP}/cache/pyoncord"
     phone.adb("push", "-q", files / "celeste.js", "/data/local/tmp/celeste.js")
@@ -299,15 +302,15 @@ def play(phone, files, account):
     good("it asks Celeste", "-> https://celeste.gg/" in log, f"{log.count('Redirect: ')} addresses changed")
     lost = {re.sub(r"^LOST: ", "", x) for x in re.findall(r"LOST: .*", log)}
     good("every hook of the module found its place", not lost - known(), "; ".join(sorted(lost - known())))
-    crash = phone.adb("logcat", "-d", "-b", "crash").stdout
-    good("nothing crashed", APP not in crash, "crash.log" if APP in crash else "")
-    (phone.work / "crash.log").write_text(crash)
     if not account:
         good("signed in", None, "no --account")
     else:
         signed = sign_in(phone, account)
         if signed and (account / "channel").exists():
             conversation(phone, (account / "channel").read_text().strip())
+    crash = phone.adb("logcat", "-d", "-b", "crash").stdout
+    good("nothing crashed", APP not in crash, "crash.log" if APP in crash else "")
+    (phone.work / "crash.log").write_text(crash)
     asked = set(re.findall(r"PlayAssetDelivery: (?:Starting|Skipping) fetch for ([\w-]+)", "".join(p.read_text() for p in phone.work.glob("[3-9]_*.log")) + phone.adb("logcat", "-d").stdout))
     good("nothing is left to Google's shop, which only serves its own installations", not asked - known(), "asked of it: " + ", ".join(sorted(asked - known())) if asked - known() else "")
     caches = phone.adb("exec-out", f"cat /data/user/0/{APP}/files/pyoncord/caches/metro_modules.json").stdout
