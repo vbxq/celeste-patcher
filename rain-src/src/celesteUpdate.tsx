@@ -6,12 +6,12 @@ import { AlertActionButton, AlertActions, AlertModal } from "@metro/common/compo
 import { Linking, Platform } from "react-native";
 
 // the app of the iphone keeps the script with the higher number, of the one it came with and the newest release's: raise it with each release
-export const SCRIPT = "celeste-script:1";
+export const SCRIPT = "celeste-script:2";
 
 // what the release this script goes out with holds: CelesteXposed's versionName, the VERSION of the iphone's app
 const NEWEST = {
     android: {
-        version: "1.6.0",
+        version: "1.6.1",
         how: "Download the new CelesteManager, open it and press Reinstall. You stay signed in.",
         where: "https://github.com/vbxq/celeste-patcher/releases/latest/download/CelesteManager.apk",
     },
