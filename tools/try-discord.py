@@ -307,6 +307,8 @@ def play(phone, files, account):
         signed = sign_in(phone, account)
         if signed and (account / "channel").exists():
             conversation(phone, (account / "channel").read_text().strip())
+    asked = set(re.findall(r"PlayAssetDelivery: (?:Starting|Skipping) fetch for ([\w-]+)", "".join(p.read_text() for p in phone.work.glob("[3-9]_*.log")) + phone.adb("logcat", "-d").stdout))
+    good("nothing is left to Google's shop, which only serves its own installations", not asked - known(), "asked of it: " + ", ".join(sorted(asked - known())) if asked - known() else "")
     caches = phone.adb("exec-out", f"cat /data/user/0/{APP}/files/pyoncord/caches/metro_modules.json").stdout
     try:
         lookups = json.loads(caches)["findIndex"]

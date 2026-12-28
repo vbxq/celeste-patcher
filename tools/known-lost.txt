@@ -3,6 +3,9 @@
 FontsModule.onLoad
 ThemesModule.onLoad
 the developer menu (DCDReactNativeHost)
+# packs of Google's shop: the models of Krisp, which never came to us
+krisp
+krisp_native
 # celeste.js
 rain.metro.byProps(SliderComponent)
 rain.metro.byProps(getPendingMessages,deletePendingMessage)
