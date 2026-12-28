@@ -161,6 +161,7 @@ function onModuleRequire(moduleExports: any, id: Metro.ModuleID) {
             "discordapp.com": _site,
             "ptb.discord.com": _site,
             "canary.discord.com": _site,
+            "status.discord.com": "status.celeste.gg",
         };
         const _rewrite = (obj: any) => {
             if (!obj || typeof obj !== "object") return;
@@ -171,7 +172,7 @@ function onModuleRequire(moduleExports: any, id: Metro.ModuleID) {
                     // whole host names only, or support.discord.com becomes a host nobody has
                     // (an address of discord's cdn keeps it here, the app's patch knows where each of its files is)
                     const own = val.replace(/^(https?:\/\/)?((?:[^/@\s]*@|\/\/)?)([a-z0-9.-]+)/i, (all, scheme = "", lead, host) =>
-                        scheme && _hosts[host] !== _site ? all : scheme + lead + (_hosts[host] ?? host));
+                        scheme && /^(cdn|media|gateway)\./.test(host) ? all : scheme + lead + (_hosts[host] ?? host));
                     if (own !== val) obj[key] = own;
                 } catch {}
             }
