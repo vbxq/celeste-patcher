@@ -12,8 +12,8 @@ android {
         applicationId = "gg.celeste.xposed"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1610
-        versionName = "1.6.1"
+        versionCode = 1620
+        versionName = "1.6.2"
     }
 
     signingConfigs {

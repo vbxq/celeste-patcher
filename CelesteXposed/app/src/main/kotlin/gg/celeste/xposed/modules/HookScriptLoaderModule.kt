@@ -14,6 +14,7 @@ import gg.celeste.xposed.modules.HookScriptLoaderModule.PRELOADS_DIR
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.lang.reflect.Method
 
@@ -36,6 +37,7 @@ object HookScriptLoaderModule : Module() {
     private lateinit var resources: XModuleResources
 
     const val PRELOADS_DIR = "preloads"
+    private const val SCREEN_WAIT_MS = 4000L
 
     override fun onInit(startupParam: IXposedHookZygoteInit.StartupParam) {
         this@HookScriptLoaderModule.modulePath = startupParam.modulePath
@@ -143,7 +145,10 @@ object HookScriptLoaderModule : Module() {
         Log.i("Running custom scripts...")
 
         runBlocking {
-            val ready = async { HookStateHolder.readyDeferred.join() }
+            // a start without any screen has none to wait for
+            val ready = async {
+                withTimeoutOrNull(SCREEN_WAIT_MS) { HookStateHolder.readyDeferred.join() } ?: Log.w("No screen after $SCREEN_WAIT_MS ms, the scripts run without")
+            }
             val isCustomUrl = UpdaterModule.isCustomUrlEnabled
 
             if (!mainScript.exists() || isCustomUrl) {

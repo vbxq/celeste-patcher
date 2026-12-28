@@ -1,6 +1,7 @@
 package gg.celeste.xposed
 
 import android.app.Activity
+import android.app.Instrumentation
 import android.content.Context
 import android.content.ContextWrapper
 import android.os.Bundle
@@ -64,53 +65,28 @@ class Main : Module(), IXposedHookLoadPackage, IXposedHookZygoteInit {
     override fun handleLoadPackage(param: XC_LoadPackage.LoadPackageParam) = with(param) {
         if (hooked) return
 
-        val activityHooked = java.util.concurrent.atomic.AtomicBoolean(false)
-
         ContextWrapper::class.java.hookMethod("attachBaseContext", Context::class.java) {
             after {
                 val ctx = args[0] as Context
-                if (activityHooked.compareAndSet(false, true)) hookLauncherActivity(classLoader, ctx)
                 HookStateHolder.gotContext = true
                 Log.i("Received Context")
                 this@Main.onContext(ctx)
             }
         }
+        hookActivities()
 
         this@Main.onLoad(param)
 
         hooked = true
     }
 
-    // discord 352+ is r8 obfuscated and ReactActivity is gone, so resolve the launcher activity at runtime
-    private fun hookLauncherActivity(classLoader: ClassLoader, ctx: Context) {
-        val name = try {
-            launcherActivityName(ctx)
-        } catch (e: Throwable) {
-            Log.w("Unable to resolve the launcher activity, falling back to ${Constants.TARGET_ACTIVITY}", e)
-            Constants.TARGET_ACTIVITY
-        }
-
-        val onCreate = try {
-            var cls: Class<*>? = classLoader.loadClass(name)
-            var found: java.lang.reflect.Method? = null
-            while (cls != null && found == null) {
-                found = cls.declaredMethods.firstOrNull {
-                    it.name == "onCreate" && it.parameterTypes.contentEquals(arrayOf(Bundle::class.java))
-                }
-                cls = cls.superclass
-            }
-            found ?: throw NoSuchMethodException("onCreate(Bundle) not found for $name")
-        } catch (e: Throwable) {
-            Log.e("Unable to hook launcher activity $name", e)
-            return
-        }
-
-        Log.i("Hooking launcher activity $name (onCreate in ${onCreate.declaringClass.name})")
+    // whichever screen comes first: a picture shared to a closed app opens ShareActivity, the launcher's never comes
+    private fun hookActivities() {
+        val onCreate = Instrumentation::class.java.getDeclaredMethod("callActivityOnCreate", Activity::class.java, Bundle::class.java)
         onCreate.hook {
             after {
-                if (thisObject?.javaClass?.name != name) return@after
-                val act = thisObject as Activity
-                Log.i("Received Activity")
+                val act = args[0] as Activity
+                Log.i("Received Activity ${act.javaClass.name}")
 
                 if (!HookStateHolder.gotContext) {
                     Log.w("Activity created before we got Context, process may have been recreated!")
@@ -121,13 +97,6 @@ class Main : Module(), IXposedHookLoadPackage, IXposedHookZygoteInit {
                 HookStateHolder.readyDeferred.complete(Unit)
             }
         }
-    }
-
-    private fun launcherActivityName(ctx: Context): String {
-        val pm = ctx.packageManager
-        val intent = pm.getLaunchIntentForPackage(ctx.packageName) ?: error("No launch intent for ${ctx.packageName}")
-        val info = pm.resolveActivity(intent, 0)?.activityInfo ?: error("Launch intent for ${ctx.packageName} doesn't resolve")
-        return info.targetActivity ?: info.name
     }
 
     // one module failing on a new discord build must not take the others down with it
