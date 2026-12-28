@@ -102,7 +102,8 @@ export default async function initPlus() {
             return;
         }
 
-        tree = dt.tree;
+        // a pack also draws Discord's own mark, ours stays
+        tree = dt.tree.filter(path => !/discord|clyde/i.test(path));
         if (dt.config) iconpackConfig = dt.config;
     }
 

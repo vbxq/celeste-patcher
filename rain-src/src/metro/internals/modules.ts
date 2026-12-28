@@ -1,3 +1,4 @@
+import { renameAddresses } from "../../celesteAddresses";
 import { getMetroCache, indexBlacklistFlag, indexExportsFlags } from "@metro/internals/caches";
 import { Metro } from "@metro/types";
 
@@ -181,6 +182,7 @@ function onModuleRequire(moduleExports: any, id: Metro.ModuleID) {
         if (moduleExports?.default && typeof moduleExports.default === "object") {
             _rewrite(moduleExports.default);
         }
+        renameAddresses(moduleExports, _site);
     } catch {}
 
     const subs = moduleSubscriptions.get(Number(id));

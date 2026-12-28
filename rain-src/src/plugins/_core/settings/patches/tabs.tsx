@@ -10,6 +10,9 @@ import { CustomPageRenderer, wrapOnPress } from "./shared";
 const settingConstants = findByPropsLazy("SETTING_RENDERER_CONFIG");
 const createListModule = findByPropsLazy("createList");
 
+// pages of Discord's that have nothing of ours to show: the makers of its app, its news, its debug logs
+const NOT_OURS = ["ACKNOWLEDGEMENTS", "CHANGE_LOG", "UPLOAD_DEBUG_LOGS"];
+
 export function patchTabsUI(unpatches: (() => void | boolean)[]) {
     const getRows = () => Object.values(registeredSections)
         .flatMap(sect => sect.map(row => ({
@@ -37,13 +40,14 @@ export function patchTabsUI(unpatches: (() => void | boolean)[]) {
             ...rendererConfigValue,
             RAIN_CUSTOM_PAGE: {
                 type: "route",
-                useTitle: () => "Rain",
+                useTitle: () => "Celeste",
                 screen: {
                     route: "RAIN_CUSTOM_PAGE",
                     getComponent: () => CustomPageRenderer
                 }
             },
-            ...getRows()
+            ...getRows(),
+            ...Object.fromEntries(NOT_OURS.filter(key => rendererConfigValue[key]).map(key => [key, { ...rendererConfigValue[key], usePredicate: () => false }]))
         }),
         set: v => rendererConfigValue = v,
     });
