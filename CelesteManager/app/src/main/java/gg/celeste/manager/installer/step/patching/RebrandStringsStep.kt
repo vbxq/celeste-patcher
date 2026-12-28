@@ -27,6 +27,7 @@ class RebrandStringsStep : Step() {
         "discord.gg" to "celeste.gg",
         "Discord" to "Celeste",
         "Nitro" to "Premium",
+        "Wumpus" to "Reynard", // the fox of the web client
     )
 
     private fun rebrand(s: String): String {
@@ -56,9 +57,7 @@ class RebrandStringsStep : Step() {
             for (name in targets) {
                 val bytes = zip.openEntry(name)?.read() ?: continue
                 val text = bytes.toString(Charsets.UTF_8)
-                if (!text.contains("Discord") && !text.contains("Nitro") &&
-                    !text.contains("discord.") && !text.contains("hTKzmak")
-                ) continue
+                if (replacements.none { (from, _) -> text.contains(from) }) continue
                 runCatching {
                     val newText = rebrandElement(json.parseToJsonElement(text)).toString()
                     if (newText != text) patched[name] = newText.toByteArray(Charsets.UTF_8)
