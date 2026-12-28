@@ -12,12 +12,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.koin.core.component.inject
 import java.io.File
+import java.net.URL
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
 /**
- * Fetches the sounds and fonts Discord leaves to Google's shop, see [Packs]; they are kept from one installation to the next
+ * Fetches what Discord leaves to Google's shop, see [Packs]; it is kept from one installation to the next. Without it Celeste still
+ * works, silent and with plain names, so a host that does not answer does not stop the installation.
  */
 class DownloadPacksStep(private val dir: File) : Step() {
 
@@ -27,24 +29,39 @@ class DownloadPacksStep(private val dir: File) : Step() {
     override val group = StepGroup.DL
     override val nameRes = R.string.step_dl_packs
 
-    lateinit var packs: Packs
-        private set
-    lateinit var files: Map<String, ByteArray>
+    /** by their place in the app */
+    var files: Map<String, ByteArray> = emptyMap()
         private set
 
     override suspend fun run(runner: StepRunner) = withContext(Dispatchers.IO) {
-        packs = Packs.read(context.assets.open("packs.json").use { it.reader().readText() })
+        val packs = Packs.read(context.assets.open("packs.json").use { it.reader().readText() })
         val kept = File(dir, "packs-${packs.version}.zip")
-        files = runCatching { ZipFile(kept).use { zip -> packs.check { to -> zip.getEntry(to)?.let { zip.getInputStream(it).readBytes() } } } }.getOrElse {
-            packs.from(RemoteZip.at("${preferences.mirror.baseUrl}/tracker/download/${packs.version}/base")).also { fetched ->
-                ZipOutputStream(kept.outputStream()).use { zip ->
-                    for ((to, bytes) in fetched) {
-                        zip.putNextEntry(ZipEntry(to))
-                        zip.write(bytes)
-                    }
-                }
+        val found = HashMap<String, ByteArray>()
+
+        fun take(what: String, read: () -> Map<String, ByteArray>) {
+            runCatching { packs.checked(read()) }.onSuccess { found += it }.onFailure { runner.logger.e("LOST: $what", it) }
+        }
+
+        if (kept.exists()) take("what was kept of the packs") {
+            ZipFile(kept).use { zip -> zip.entries().asSequence().filter { it.name in packs.sums }.associate { it.name to zip.getInputStream(it).readBytes() } }
+        }
+        val before = found.size
+        if (!found.keys.containsAll(packs.files.keys)) take("sounds and fonts") {
+            packs.files(RemoteZip.at("${preferences.mirror.baseUrl}/tracker/download/${packs.version}/base"))
+        }
+        for ((name, whole) in packs.whole) if (Packs.place(name) !in found) take("pack $name") {
+            val c = URL(whole.url).openConnection().apply { connectTimeout = 20_000; readTimeout = 60_000 }
+            mapOf(Packs.place(name) to c.getInputStream().use { it.readBytes() })
+        }
+        if (found.size > before) ZipOutputStream(kept.outputStream()).use { zip ->
+            for ((to, bytes) in found) {
+                zip.putNextEntry(ZipEntry(to))
+                zip.write(bytes)
             }
         }
-        runner.logger.i("${files.size} sounds and fonts of ${packs.version}")
+        val missing = packs.sums.keys - found.keys
+        if (missing.isNotEmpty()) runner.logger.e("LOST: ${missing.size} files of the packs: ${missing.joinToString()}")
+        runner.logger.i("${found.size} files of the packs of ${packs.version}")
+        files = found
     }
 }

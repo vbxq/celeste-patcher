@@ -173,5 +173,13 @@
    "at": "res/raw/user_moved.mp3",
    "sha256": "af782dabdba6ff3b9c90b0be29274cf964167e6d6125db1e4c9e235bee8eed51"
   }
+ },
+ "whole": {
+  "lottie": {
+   "sha256": "a06663e2740650d04e076211bdfa658a7469fa9c506f45528918d99a6abd603b"
+  },
+  "emoji_terms": {
+   "sha256": "f761461d7da418650043c3322c6f5a9d2347ca2ec7ff30bcd5fa068659c276e6"
+  }
  }
 }

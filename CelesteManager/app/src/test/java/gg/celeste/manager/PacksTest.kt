@@ -46,13 +46,21 @@ class PacksTest {
     @Test
     fun aFileWithAnotherSumIsRefused() {
         val packs = Packs("1", mapOf("assets/sounds/1.mp3" to Packs.Part("res/raw/1.mp3", "0".repeat(64))))
-        assertThrows(IllegalStateException::class.java) { packs.from(remote()) }
+        assertThrows(IllegalStateException::class.java) { packs.checked(packs.files(remote())) }
     }
 
     @Test
-    fun theListNamesTheTwoPacksOfTheShop() {
+    fun theListNamesTheFourPacksOfTheShop() {
         val packs = Packs.read(File("src/main/assets/packs.json").readText())
-        assertEquals(setOf("sounds", "fonts"), packs.names.toSet())
+        assertEquals(setOf("sounds", "fonts", "packs"), packs.sums.keys.map { it.split('/')[1] }.toSet())
+        assertEquals(setOf("lottie", "emoji_terms"), packs.whole.keys)
+    }
+
+    @Test
+    fun aPackIsMadeOfTheTextOurHostKeeps() {
+        val zip = Packs.zipped("""{"a.lottiejson":"{\"v\":1}","b.jsona":"{\"coeur\":[\"\u2764\"]}"}""".encodeToByteArray())
+        val read = RemoteZip({ from, to -> zip.copyOfRange(from.toInt(), minOf(to.toInt(), zip.size)) }, zip.size.toLong()).files(listOf("a.lottiejson", "b.jsona"))
+        assertEquals(mapOf("a.lottiejson" to "{\"v\":1}", "b.jsona" to "{\"coeur\":[\"\u2764\"]}"), read.mapValues { it.value.decodeToString() })
     }
 
     /** asks the tracker, so only when told: PACKS_ONLINE=1 */
@@ -60,6 +68,6 @@ class PacksTest {
     fun theFilesOfTheListAreStillAtTheTracker() {
         assumeTrue("PACKS_ONLINE is not set", System.getenv("PACKS_ONLINE") != null)
         val packs = Packs.read(File("src/main/assets/packs.json").readText())
-        assertEquals(packs.files.keys, packs.from(RemoteZip.at("https://tracker.vendetta.rocks/tracker/download/${packs.version}/base")).keys)
+        assertEquals(packs.files.keys, packs.checked(packs.files(RemoteZip.at("https://tracker.vendetta.rocks/tracker/download/${packs.version}/base"))).keys)
     }
 }

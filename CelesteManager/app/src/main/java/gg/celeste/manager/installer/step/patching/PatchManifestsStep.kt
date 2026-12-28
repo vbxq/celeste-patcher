@@ -45,7 +45,7 @@ class PatchManifestsStep : Step() {
                         packageName = preferences.packageName,
                         appName = preferences.appName,
                         debuggable = preferences.debuggable,
-                        packs = runner.getCompletedStep<DownloadPacksStep>().packs.names,
+                        packs = runner.getCompletedStep<DownloadPacksStep>().files.keys.map { it.removePrefix("assets/").substringBefore('/') }.distinct() - "packs",
                     )
                 } else {
                     runner.logger.i("Changing package name in ${apk.name}")
