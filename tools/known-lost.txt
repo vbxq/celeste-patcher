@@ -1,0 +1,13 @@
+# places in Discord's code that were already gone from the version people have: try-discord.py only speaks of the others
+# CelesteXposed
+FontsModule.onLoad
+ThemesModule.onLoad
+the developer menu (DCDReactNativeHost)
+# celeste.js
+rain.metro.byProps(SliderComponent)
+rain.metro.byProps(getPendingMessages,deletePendingMessage)
+rain.metro.byProps(uploadLocalFiles)
+raw::rain.metro.byName(DisplayName)
+raw::rain.metro.byName(HeaderName)
+rain.metro.byProps(getRenderCloseButton)
+rain.metro.byName(Navigator)
