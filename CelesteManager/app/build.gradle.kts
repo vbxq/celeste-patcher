@@ -16,8 +16,8 @@ android {
         applicationId = "gg.celeste.manager"
         minSdk = 28
         targetSdk = 36
-        versionCode = 1500
-        versionName = "1.5.0"
+        versionCode = 1510
+        versionName = "1.5.1"
 
         buildConfigField("String", "GIT_BRANCH", "\"${getCurrentBranch()}\"")
         buildConfigField("String", "GIT_COMMIT", "\"${getLatestCommit()}\"")

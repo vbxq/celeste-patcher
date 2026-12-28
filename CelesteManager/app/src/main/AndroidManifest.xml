@@ -57,6 +57,23 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".ui.activity.LinkActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="celeste.gg" />
+                <data android:host="alpha.celeste.gg" />
+            </intent-filter>
+        </activity>
+
         <service android:name=".installer.session.InstallService" />
 
         <receiver android:name=".domain.receiver.InstallReceiver"

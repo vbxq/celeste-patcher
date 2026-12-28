@@ -31,3 +31,4 @@ EOF
 rm -f $LSPATCH_FILE_NAME.aar
 zip -rq $LSPATCH_FILE_NAME.aar R.txt AndroidManifest.xml META-INF classes.jar
 cleanup
+bash ./loader-parents.sh $LSPATCH_FILE_NAME.aar
