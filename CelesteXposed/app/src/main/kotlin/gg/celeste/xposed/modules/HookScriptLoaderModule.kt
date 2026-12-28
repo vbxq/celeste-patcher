@@ -78,7 +78,7 @@ object HookScriptLoaderModule : Module() {
         ).mapNotNull { classLoader.safeLoadClass(it) }.mapNotNull { delegateTarget(it) }
             .ifEmpty { listOfNotNull(reactInstanceTarget(classLoader)) }
 
-        if (targets.isEmpty()) Log.e("No React Native script loader found, bundle will not be injected")
+        if (targets.isEmpty()) Log.lost("the loader of scripts: nothing of celeste.js runs", NoSuchMethodException("ReactInstance"))
         targets.forEach { hook(it) }
     }
 

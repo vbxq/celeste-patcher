@@ -105,7 +105,7 @@ class Main : Module(), IXposedHookLoadPackage, IXposedHookZygoteInit {
             try {
                 block(module)
             } catch (e: Throwable) {
-                Log.e("${module.javaClass.simpleName}.$stage failed", e)
+                Log.lost("${module.javaClass.simpleName}.$stage", e)
             }
         }
     }

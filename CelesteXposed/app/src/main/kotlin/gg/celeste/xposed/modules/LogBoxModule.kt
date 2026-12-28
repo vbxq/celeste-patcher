@@ -54,7 +54,7 @@ object LogBoxModule : Module() {
             }
             Log.e("Successfully hooked DCDReactNativeHost")
         } catch (e: Exception) {
-            Log.e("Failed to hook DCDReactNativeHost: ${e.message}")
+            Log.lost("the developer menu (DCDReactNativeHost)", e)
         }
 
         return@with

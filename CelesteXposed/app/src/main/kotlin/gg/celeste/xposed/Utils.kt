@@ -45,6 +45,9 @@ class Utils {
     object Log {
         fun e(msg: String) = android.util.Log.e(Constants.LOG_TAG, msg)
         fun e(msg: String, throwable: Throwable) = android.util.Log.e(Constants.LOG_TAG, msg, throwable)
+
+        // a place in Discord's code that a new version moved or took away; tools/try-discord.py gathers these lines
+        fun lost(what: String, why: Throwable) = android.util.Log.e(Constants.LOG_TAG, "LOST: $what", why)
         fun i(msg: String) = android.util.Log.i(Constants.LOG_TAG, msg)
         fun i(msg: String, throwable: Throwable) = android.util.Log.i(Constants.LOG_TAG, msg, throwable)
         fun w(msg: String) = android.util.Log.w(Constants.LOG_TAG, msg)

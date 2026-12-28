@@ -163,7 +163,7 @@ object NetworkRedirectModule : Module() {
             })
             Log.i("Hooked okhttp3.HttpUrl.<init> (host+url redirect)")
         } catch (e: Throwable) {
-            Log.e("Failed to hook okhttp3.HttpUrl.<init>: ${e.message}")
+            Log.lost("the addresses the app asks (HttpUrl)", e)
         }
     }
 
@@ -234,11 +234,11 @@ object NetworkRedirectModule : Module() {
                 }
             }
         } catch (e: Exception) {
-            Log.e("Failed to hook NetworkingModule: ${e.message}")
+            Log.lost("the requests of the script (NetworkingModule)", e)
         }
     }
 
-    // the app warms up the name discord.com and calls an advertising tracker at each start
+    // the app warms up the name discord.com calls an advertising tracker at each start, and sends its crashes to Discord's own account
     private fun hookLookups() {
         XposedBridge.hookMethod(java.net.InetAddress::class.java.getDeclaredMethod("getAllByName", String::class.java), object : XC_MethodHook() {
             override fun beforeHookedMethod(param: MethodHookParam) {
@@ -249,7 +249,7 @@ object NetworkRedirectModule : Module() {
         })
     }
 
-    private val TRACKERS = listOf("appsflyersdk.com", "appsflyer.com")
+    private val TRACKERS = listOf("appsflyersdk.com", "appsflyer.com", "sentry.io")
 
     private fun hookClipboard() {
         try {
@@ -269,7 +269,7 @@ object NetworkRedirectModule : Module() {
             })
             Log.i("Hooked ClipData.newPlainText()")
         } catch (e: Exception) {
-            Log.e("Failed to hook clipboard: ${e.message}")
+            Log.lost("what is copied", e)
         }
     }
 
@@ -293,7 +293,7 @@ object NetworkRedirectModule : Module() {
             })
             Log.i("Hooked Intent.putExtra() for share")
         } catch (e: Exception) {
-            Log.e("Failed to hook share intent: ${e.message}")
+            Log.lost("what is shared", e)
         }
     }
 }
