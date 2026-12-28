@@ -8,6 +8,7 @@ import { patchJsx } from "./api/react/jsx";
 import * as lib from "./lib";
 import patchDaveDowngrade from "./celesteDave";
 import patchCelesteLinks from "./celesteLinks";
+import patchCelesteShop from "./celesteShop";
 import tellOldApp from "./celesteUpdate";
 import keepWelcomePage from "./celesteWelcome";
 
@@ -15,6 +16,7 @@ export default async () => {
     const critical = await Promise.all([
         patchDaveDowngrade(),
         patchCelesteLinks(),
+        patchCelesteShop(),
         keepWelcomePage(),
         patchLogHook(),
         patchJsx(),

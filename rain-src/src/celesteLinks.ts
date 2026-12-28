@@ -20,7 +20,7 @@ const CodedLinks = createLazyModule(createSimpleFilter(
 
 const PlacePatterns = createLazyModule(createSimpleFilter(m => m?.CHANNEL_OR_MESSAGES_URL_RE instanceof RegExp, "celeste.placePatterns"));
 
-function whenThere(module: any, what: string, apply: (mod: any) => void) {
+export function whenThere(module: any, what: string, apply: (mod: any) => void) {
     try {
         const delay = module[_patcherDelaySymbol];
         if (typeof delay === "function") delay(apply);
