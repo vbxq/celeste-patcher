@@ -43,6 +43,7 @@ class Main : Module(), IXposedHookLoadPackage, IXposedHookZygoteInit {
         BridgeModule,
         AdditionalBridgeMethodsModule,
         PluginsModule(),
+        PacksModule,
         UpdaterModule,
         FixResourcesModule,
         BlockDeepLinksTrackingModule,
