@@ -103,7 +103,7 @@ Rebuild CelesteXposed and redeploy.
 
 Discord 352+ ships R8-obfuscated (no `okhttp3.HttpUrl`, no `ReactActivity`, no named bundle loader class). CelesteXposed finds the launcher activity, the bundle loader and the HttpUrl constructor by shape instead of by name, and each module fails on its own without taking the others down.
 
-CelesteManager only offers the newest Discord stable it was validated against (`DiscordVersion.Type.STABLE.maxValidatedVersionCode`, currently 354.12). After checking a newer build on a device, bump that value and `supportedVersionsAndroid` in `rain-src/scripts/build.mjs`.
+CelesteManager installs one version, `DiscordVersion.BASE` in `VersionUtils.kt`. `tools/try-discord.py` tries the newest one on an emulator and writes what broke; once that page is good, change the line.
 
 To test against a local stack, root a test device and drop `files/pyoncord/celeste_target_override.json` in the app data dir, e.g. `{"celeste.gg": "http://10.0.2.2:5002", "alpha-gateway.celeste.gg": "http://10.0.2.2:5001"}`. Without that file nothing changes.
 
