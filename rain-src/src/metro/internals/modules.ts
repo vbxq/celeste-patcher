@@ -169,7 +169,9 @@ function onModuleRequire(moduleExports: any, id: Metro.ModuleID) {
                     const val = obj[key];
                     if (typeof val !== "string") continue;
                     // whole host names only, or support.discord.com becomes a host nobody has
-                    const own = val.replace(/(^|\/\/|@)([a-z0-9.-]+)/i, (all, lead, host) => lead + (_hosts[host] ?? host));
+                    // (an address of discord's cdn keeps it here, the app's patch knows where each of its files is)
+                    const own = val.replace(/^(https?:\/\/)?((?:[^/@\s]*@|\/\/)?)([a-z0-9.-]+)/i, (all, scheme = "", lead, host) =>
+                        scheme && _hosts[host] !== _site ? all : scheme + lead + (_hosts[host] ?? host));
                     if (own !== val) obj[key] = own;
                 } catch {}
             }
