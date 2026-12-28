@@ -1,4 +1,5 @@
 import { getLoaderVersion, isPyonLoader } from "@api/native/loader";
+import { NativeClientInfoModule } from "@api/native/modules";
 import { useSettings } from "@api/settings";
 import { openAlert } from "@api/ui/alerts";
 import { logger } from "@lib/utils/logger";
@@ -12,11 +13,14 @@ export const SCRIPT = "celeste-script:6";
 const NEWEST = {
     android: {
         version: "1.7.0",
+        // the installers before it put the newest CelesteXposed in the Discord they know
+        discord: 359024,
         how: "Download the new CelesteManager, open it and press Update. You stay signed in.",
         where: "https://github.com/vbxq/celeste-patcher/releases/latest/download/CelesteManager.apk",
     },
     ios: {
         version: "1.1.0",
+        discord: 0,
         how: "Install it over this one, the way you installed this one. You stay signed in.",
         where: "https://github.com/vbxq/celeste-ipa/releases/latest",
     },
@@ -34,7 +38,8 @@ export default function tellOldApp() {
     const has = getLoaderVersion();
     logger.log(SCRIPT);
     const newest = NEWEST[Platform.OS as keyof typeof NEWEST];
-    if (!newest || !isPyonLoader() || !has || !older(has, newest.version)) return;
+    if (!newest || !isPyonLoader() || !has) return;
+    if (!older(has, newest.version) && !(Number(NativeClientInfoModule.getConstants().Build) < newest.discord)) return;
     const tell = () => {
         const { appUpdateSaidAt = 0, updateSettings } = useSettings.getState();
         if (Date.now() - appUpdateSaidAt < DAY) return;
