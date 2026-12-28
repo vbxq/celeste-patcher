@@ -64,7 +64,6 @@ export const useRulesStore = create<RulesState>()(
             }),
             onRehydrateStorage: () => state => {
                 state?.setHasHydrated(true);
-                state?.update();
             }
         }
     )

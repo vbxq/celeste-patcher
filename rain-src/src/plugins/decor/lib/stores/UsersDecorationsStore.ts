@@ -85,7 +85,8 @@ export const useUsersDecorationsStore = create<UsersDecorationsState>((set, get)
     }
 }));
 
-export const subscriptions = [
+// called when the add-on starts: while the file is read it would listen for whoever never switched it on
+export const subscribe = () => [
     subscribeToFluxDispatcher("LOAD_MESSAGES_SUCCESS", ({ messages }) => {
         useUsersDecorationsStore.getState().fetchMany(messages.map(m => m.author.id));
     }),

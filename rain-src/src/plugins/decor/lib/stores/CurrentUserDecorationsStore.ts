@@ -65,7 +65,8 @@ export const useCurrentUserDecorationsStore = create(
     }))
 );
 
-export const subscriptions = [
+// called when the add-on starts: while the file is read it would listen for whoever never switched it on
+export const subscribe = () => [
     useCurrentUserDecorationsStore.subscribe(
         state => [state.selectedDecoration, state.fetched],
         debounce(([decoration, fetched], [prevDecoration, prevFetched]) => {
