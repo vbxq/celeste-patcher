@@ -172,7 +172,8 @@ class Phone:
             except subprocess.TimeoutExpired:
                 self.process.terminate()
 
-    def screen(self):
+    def screen(self, system=False):
+        """the words shown, where, and whether one types there; with the shade of android's own when told"""
         for _ in range(4):
             self.sh("uiautomator dump /sdcard/u.xml >/dev/null 2>&1")
             x = self.adb("exec-out", "cat /sdcard/u.xml; rm -f /sdcard/u.xml").stdout
@@ -180,7 +181,7 @@ class Phone:
                 out = []
                 for n in ET.fromstring(x).iter("node"):
                     words, b = n.get("text") or n.get("content-desc") or "", list(map(int, re.findall(r"\d+", n.get("bounds"))))
-                    if (words or n.get("class").endswith("EditText")) and b[2] > b[0] and b[3] > b[1] and n.get("package") != "com.android.systemui":
+                    if (words or n.get("class").endswith("EditText")) and b[2] > b[0] and b[3] > b[1] and (system or n.get("package") != "com.android.systemui"):
                         out.append((words, ((b[0] + b[2]) // 2, (b[1] + b[3]) // 2), n.get("class").endswith("EditText")))
                 return out
             time.sleep(1)
@@ -193,9 +194,9 @@ class Phone:
         self.sh(f"input tap {at[0]} {at[1]}")
         time.sleep(1.5)
 
-    def press(self, *any_of, tries=3):
+    def press(self, *any_of, tries=3, system=False):
         for _ in range(tries):
-            seen = self.screen()
+            seen = self.screen(system)
             for w in any_of:
                 hit = [at for t, at, _ in seen if t.strip().lower() == w.lower()] or [at for t, at, _ in seen if w.lower() in t.lower()]
                 if hit:
@@ -378,7 +379,7 @@ def conversation(phone, channel):
     good("a notice shows, the app closed", True)
     phone.sh("cmd statusbar expand-notifications")
     time.sleep(2)
-    good("pressed, it opens its conversation", bool(phone.press(words)) and opens("7_notice"))
+    good("pressed, it opens its conversation", bool(phone.press(words, system=True)) and opens("7_notice"))
 
 
 def main():
