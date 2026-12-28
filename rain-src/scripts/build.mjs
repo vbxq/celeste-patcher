@@ -79,9 +79,7 @@ const config = {
                                 constModules: {
                                     globals: {
                                         "rain-build-info": {
-                                            version: `"v0.10.0"`,
-                                            supportedVersionsAndroid: '354012',
-                                            supportedVersionsIOS: '110861'
+                                            version: `"v0.10.0"`
                                         }
                                     }
                                 },

@@ -2,15 +2,14 @@ import { findAssetId } from "@api/assets";
 import { getDebugInfo } from "@api/debug";
 import { BundleUpdaterManager } from "@api/native/modules";
 import UpdateModule from "@api/native/modules/update";
-import { useLoaderConfig, useSettings } from "@api/settings";
+import { useLoaderConfig } from "@api/settings";
 import { openAlert } from "@api/ui/alerts";
 import { CodebergIcon, RainIcon } from "@assets";
 import { Strings } from "@i18n";
 import { CODEBERG } from "@lib/info";
 import { AlertActionButton, AlertActions, AlertModal, Button, Stack, TableRow, TableRowGroup } from "@metro/common/components";
-import { supportedVersionsAndroid,supportedVersionsIOS } from "rain-build-info";
 import { useState } from "react";
-import { Linking, Platform, ScrollView, View } from "react-native";
+import { Linking, ScrollView, View } from "react-native";
 
 let _setIsChecking: ((v: boolean) => void) | null = null;
 
@@ -69,68 +68,6 @@ export function checkForUpdate() {
     }, []);
 
     return hasUpdate;
-}
-
-export function versionCheck() {
-    const version = Number(getDebugInfo().discord.build);
-
-    let supportedVersions:number;
-    if (Platform.OS === "android") { supportedVersions = supportedVersionsAndroid; }
-    else { supportedVersions = supportedVersionsIOS; }
-
-    if (useLoaderConfig.getState().customLoadUrl?.enabled) return;
-    if (useSettings.getState().disableUpdateWarnings === true) return;
-
-    if (supportedVersions > version) {
-        openAlert(
-            "incompatible-version-alert",
-            <AlertModal
-                title={Strings.INCOMPATIBLE_VERSION}
-                content={Strings.INCOMPATIBLE_VERSION_DESC}
-                actions={
-                    <AlertActions>
-                        {Platform.OS === "android" && <AlertActionButton
-                            text={Strings.OPEN_MANAGER}
-                            variant="primary"
-                            onPress={() => {
-                                Linking.openURL("raincord://");
-                            }}
-                        />}
-                        {Platform.OS === "ios" && <AlertActionButton
-                            text={Strings.IPA_DOWNLOAD}
-                            variant="primary"
-                            onPress={() => {
-                                Linking.openURL("https://codeberg.org/raincord/RainTweak/releases");
-                            }}
-                        />}
-                        <AlertActionButton text={Strings.CONTINUE_ANYWAYS} variant="destructive" />
-                    </AlertActions>
-                }
-            />,
-        );
-    }
-
-    if (supportedVersions < version) {
-        openAlert(
-            "incompatible-version-alert",
-            <AlertModal
-                title={Strings.INCOMPATIBLE_VERSION}
-                content={Strings.INCOMPATIBLE_VERSION_DESC}
-                actions={
-                    <AlertActions>
-                        <AlertActionButton
-                            text={Strings.UPDATE}
-                            variant="primary"
-                            onPress={() => {
-                                downloadUpdate();
-                            }}
-                        />
-                        <AlertActionButton text={Strings.CONTINUE_ANYWAYS} variant="destructive" />
-                    </AlertActions>
-                }
-            />,
-        );
-    }
 }
 
 export default function Updater() {
