@@ -33,6 +33,8 @@ object HookScriptLoaderModule : Module() {
     // Directory to read loader config from when checking disable flag
     private var moduleFilesDir: File? = null
 
+    private var installedAt = 0L
+
     private lateinit var modulePath: String
     private lateinit var resources: XModuleResources
 
@@ -48,6 +50,7 @@ object HookScriptLoaderModule : Module() {
         try {
             val dir = File(context.dataDir, Constants.FILES_DIR).apply { asDir() }
             moduleFilesDir = dir
+            installedAt = context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime
         } catch (_: Exception) {
             // best-effort only
         }
@@ -151,8 +154,10 @@ object HookScriptLoaderModule : Module() {
             }
             val isCustomUrl = UpdaterModule.isCustomUrlEnabled
 
-            if (!mainScript.exists() || isCustomUrl) {
-                val reason = if (isCustomUrl) "Custom URL enabled" else "Main script does not exist"
+            // a script from before this installation was written for the app that stood here then
+            val former = mainScript.exists() && mainScript.lastModified() < installedAt
+            if (!mainScript.exists() || former || isCustomUrl) {
+                val reason = if (isCustomUrl) "Custom URL enabled" else if (former) "Main script is older than this installation" else "Main script does not exist"
                 Log.i("$reason, downloading before load...")
                 val download =
                     async { UpdaterModule.downloadScript(showUpdateDialog = false).join() }

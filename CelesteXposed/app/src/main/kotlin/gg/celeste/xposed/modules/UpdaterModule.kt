@@ -130,7 +130,10 @@ object UpdaterModule : Module() {
                             }
                         }
                     }
-                    HttpStatusCode.NotModified -> Log.i("Bundle is up to date (304)")
+                    HttpStatusCode.NotModified -> {
+                        bundle.setLastModified(System.currentTimeMillis())
+                        Log.i("Bundle is up to date (304)")
+                    }
                     else -> throw ResponseException(response, "HTTP ${response.status}")
                 }
             }
