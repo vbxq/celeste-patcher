@@ -48,6 +48,9 @@ object UpdaterModule : Module() {
     private lateinit var etag: File
 
     private const val TIMEOUT_STRICT = 15000L
+
+    // the script is 1.1 MB: a slow network gets it too, a dead one ends by the socket's own limit
+    private const val TIMEOUT_WHOLE = 120_000L
     private const val MIN_BYTECODE_SIZE = 512
     private const val ETAG_FILE = "etag.txt"
     private const val CONFIG_FILE = "loader.json"
@@ -79,7 +82,7 @@ object UpdaterModule : Module() {
             HttpClient(CIO) {
                 expectSuccess = false
                 install(HttpTimeout) {
-                    requestTimeoutMillis = TIMEOUT_STRICT
+                    requestTimeoutMillis = TIMEOUT_WHOLE
                     connectTimeoutMillis = 5000L
                     socketTimeoutMillis = TIMEOUT_STRICT
                 }

@@ -40,6 +40,7 @@ object HookScriptLoaderModule : Module() {
 
     const val PRELOADS_DIR = "preloads"
     private const val SCREEN_WAIT_MS = 4000L
+    private const val NEWER_SCRIPT_WAIT_MS = 20_000L
 
     override fun onInit(startupParam: IXposedHookZygoteInit.StartupParam) {
         this@HookScriptLoaderModule.modulePath = startupParam.modulePath
@@ -47,6 +48,8 @@ object HookScriptLoaderModule : Module() {
 
     override fun onContext(context: android.content.Context) {
         // Keep a reference to the module's files directory so we can check the loader config
+        // the first one is the application's own; libraries of others come with theirs
+        if (moduleFilesDir != null) return
         try {
             val dir = File(context.dataDir, Constants.FILES_DIR).apply { asDir() }
             moduleFilesDir = dir
@@ -155,12 +158,20 @@ object HookScriptLoaderModule : Module() {
             val isCustomUrl = UpdaterModule.isCustomUrlEnabled
 
             // a script from before this installation was written for the app that stood here then
-            val former = mainScript.exists() && mainScript.lastModified() < installedAt
+            // it is waited for once: a slow network or a clock that was wrong does not hold every start
+            val waited = File(mainScript.parentFile, "waited.txt")
+            val former = mainScript.exists() && mainScript.lastModified() < installedAt && !(waited.exists() && waited.readText() == "$installedAt")
             if (!mainScript.exists() || former || isCustomUrl) {
                 val reason = if (isCustomUrl) "Custom URL enabled" else if (former) "Main script is older than this installation" else "Main script does not exist"
                 Log.i("$reason, downloading before load...")
-                val download =
-                    async { UpdaterModule.downloadScript(showUpdateDialog = false).join() }
+                val download = async {
+                    val job = UpdaterModule.downloadScript(showUpdateDialog = false)
+                    if (!former) job.join()
+                    else {
+                        waited.writeText("$installedAt")
+                        withTimeoutOrNull(NEWER_SCRIPT_WAIT_MS) { job.join() } ?: Log.w("No newer script after $NEWER_SCRIPT_WAIT_MS ms, it is for the next start")
+                    }
+                }
                 awaitAll(ready, download)
             } else {
                 Log.i("Main script exists, updating in background...")
