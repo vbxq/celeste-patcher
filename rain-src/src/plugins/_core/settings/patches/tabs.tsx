@@ -1,6 +1,7 @@
 import { after } from "@api/patcher";
 import { useSettings } from "@api/settings";
 import { TableRow } from "@metro/common/components";
+import { getLazyContext } from "@metro/lazy";
 import { findByPropsLazy } from "@metro/wrappers";
 import React from "react";
 
@@ -30,34 +31,38 @@ export function patchTabsUI(unpatches: (() => void | boolean)[]) {
         })))
         .reduce((a, c) => Object.assign(a, c));
 
-    const origRendererConfig = settingConstants.SETTING_RENDERER_CONFIG;
-    let rendererConfigValue = settingConstants.SETTING_RENDERER_CONFIG;
+    // when the app loads them itself: asked for now, all its settings are read before the texts of the language are there, and what is
+    // named only once (the app's icons) has no name
+    getLazyContext(settingConstants)!.getExports(constants => {
+        const origRendererConfig = constants.SETTING_RENDERER_CONFIG;
+        let rendererConfigValue = constants.SETTING_RENDERER_CONFIG;
 
-    Object.defineProperty(settingConstants, "SETTING_RENDERER_CONFIG", {
-        enumerable: true,
-        configurable: true,
-        get: () => ({
-            ...rendererConfigValue,
-            RAIN_CUSTOM_PAGE: {
-                type: "route",
-                useTitle: () => "Celeste",
-                screen: {
-                    route: "RAIN_CUSTOM_PAGE",
-                    getComponent: () => CustomPageRenderer
-                }
-            },
-            ...getRows(),
-            ...Object.fromEntries(NOT_OURS.filter(key => rendererConfigValue[key]).map(key => [key, { ...rendererConfigValue[key], usePredicate: () => false }]))
-        }),
-        set: v => rendererConfigValue = v,
-    });
+        Object.defineProperty(constants, "SETTING_RENDERER_CONFIG", {
+            enumerable: true,
+            configurable: true,
+            get: () => ({
+                ...rendererConfigValue,
+                RAIN_CUSTOM_PAGE: {
+                    type: "route",
+                    useTitle: () => "Celeste",
+                    screen: {
+                        route: "RAIN_CUSTOM_PAGE",
+                        getComponent: () => CustomPageRenderer
+                    }
+                },
+                ...getRows(),
+                ...Object.fromEntries(NOT_OURS.filter(key => rendererConfigValue[key]).map(key => [key, { ...rendererConfigValue[key], usePredicate: () => false }]))
+            }),
+            set: v => rendererConfigValue = v,
+        });
 
-    unpatches.push(() => {
-        Object.defineProperty(settingConstants, "SETTING_RENDERER_CONFIG", {
-            value: origRendererConfig,
-            writable: true,
-            get: undefined,
-            set: undefined
+        unpatches.push(() => {
+            Object.defineProperty(constants, "SETTING_RENDERER_CONFIG", {
+                value: origRendererConfig,
+                writable: true,
+                get: undefined,
+                set: undefined
+            });
         });
     });
 

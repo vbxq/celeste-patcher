@@ -1,7 +1,8 @@
 import { after } from "@api/patcher";
-import { findByProps } from "@metro";
+import { findByPropsLazy } from "@metro";
 
-const iconConstants = findByProps("getOfficialAlternateIcons", "getLimitedAlternateIcons");
+// lazily: the list names its icons when it is first read, and while this file is read no text is loaded yet
+const iconConstants = findByPropsLazy("getOfficialAlternateIcons", "getLimitedAlternateIcons");
 
 // when using this, it killed names so this fixes it lol
 function ensureIconName(icon: any) {
