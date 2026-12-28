@@ -23,7 +23,12 @@ class ZipIndexTest {
     }
 
     @Test
-    fun aDroppedFileLeavesNoRoomAndTheOthersKeepTheirAlignment() {
+    fun aDroppedFileLeavesNoRoomAndTheOthersKeepTheirAlignment() = dropped("lib/x86_64/lib1.so", "lib/x86_64/lib2.so")
+
+    @Test
+    fun theFirstAndTheLastFileGoToo() = dropped("lib/x86_64/lib0.so", "lib/x86_64/lib6.so")
+
+    private fun dropped(vararg names: String) {
         val files = (0 until 7).associate { "lib/x86_64/lib$it.so" to ByteArray(60_000 + it * 777) { n -> (n * n / (it + 3)).toByte() } }
         val zip = folder.newFile("libs.apk")
         ZipOutputStream(zip.outputStream()).use { out ->
@@ -38,7 +43,7 @@ class ZipIndexTest {
         }
         val before = starts(zip, files.keys, files)
         val length = zip.length()
-        val gone = listOf("lib/x86_64/lib1.so", "lib/x86_64/lib2.so")
+        val gone = names.toList()
 
         assertEquals(gone, ZipIndex.drop(zip) { it in gone })
 

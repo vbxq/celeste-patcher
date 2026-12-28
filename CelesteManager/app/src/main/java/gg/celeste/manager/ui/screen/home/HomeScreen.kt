@@ -67,7 +67,7 @@ class HomeScreen : Screen {
             DiscordVersion.fromVersionCode(viewModel.installManager.current?.longVersionCode.toString())
         }
 
-        val targetVersion = remember(prefs.discordVersion) { prefs.targetVersion }
+        val targetVersion = remember(prefs.discordVersion) { prefs.targetVersion(currentVersion) }
 
         // == Dialogs == //
 

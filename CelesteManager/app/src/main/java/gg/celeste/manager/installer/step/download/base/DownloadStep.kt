@@ -34,7 +34,7 @@ abstract class DownloadStep: Step() {
     protected val baseUrl = preferenceManager.mirror.baseUrl
 
     private val downloadManager: DownloadManager by inject()
-    private val context: Context by inject()
+    protected val context: Context by inject()
 
     /**
      * Url of the desired file to download

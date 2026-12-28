@@ -9,6 +9,7 @@ import gg.celeste.manager.installer.step.StepRunner
 import gg.celeste.manager.installer.util.Packs
 import gg.celeste.manager.installer.util.RemoteZip
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.koin.core.component.inject
 import java.io.File
@@ -38,11 +39,14 @@ class DownloadPacksStep(private val dir: File) : Step() {
         val kept = File(dir, "packs-${packs.version}.zip")
         val found = HashMap<String, ByteArray>()
 
-        fun take(what: String, read: () -> Map<String, ByteArray>) {
-            runCatching { packs.checked(read()) }.onSuccess { found += it }.onFailure { runner.logger.e("LOST: $what", it) }
+        suspend fun take(what: String, tries: Int = 3, read: () -> Map<String, ByteArray>) {
+            for (left in tries - 1 downTo 0) {
+                val fault = runCatching { found += packs.checked(read()) }.exceptionOrNull() ?: return
+                if (left == 0) runner.logger.e("LOST: $what", fault) else delay(2_000)
+            }
         }
 
-        if (kept.exists()) take("what was kept of the packs") {
+        if (kept.exists()) take("what was kept of the packs", tries = 1) {
             ZipFile(kept).use { zip -> zip.entries().asSequence().filter { it.name in packs.sums }.associate { it.name to zip.getInputStream(it).readBytes() } }
         }
         val before = found.size

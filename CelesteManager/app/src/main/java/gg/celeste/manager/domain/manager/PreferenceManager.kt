@@ -22,8 +22,9 @@ class PreferenceManager(context: Context) :
 
     var discordVersion by stringPreference("discord_version", "")
 
-    /** the version Celeste is made of, or the one a developer asks for */
-    val targetVersion get() = DiscordVersion.fromVersionCode(discordVersion) ?: DiscordVersion.BASE
+    /** the version a developer asks for, else the one Celeste is made of; a phone that already has a newer one keeps it, android takes none back */
+    fun targetVersion(installed: DiscordVersion?) =
+        DiscordVersion.fromVersionCode(discordVersion) ?: maxOf(DiscordVersion.BASE, installed ?: DiscordVersion.BASE)
 
     var moduleVersion by stringPreference("module_version", "")
 

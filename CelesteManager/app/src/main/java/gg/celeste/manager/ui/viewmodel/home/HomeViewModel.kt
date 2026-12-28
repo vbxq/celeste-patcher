@@ -84,7 +84,7 @@ class HomeViewModel(
     private fun autoClearCache() {
         val currentVersion =
             DiscordVersion.fromVersionCode(installManager.current?.longVersionCode.toString()) ?: return
-        if (prefs.targetVersion > currentVersion) {
+        if (prefs.targetVersion(currentVersion) > currentVersion) {
             for (file in (context.externalCacheDir ?: context.cacheDir).listFiles()
                 ?: emptyArray()) {
                 if (file.isDirectory) file.deleteRecursively()

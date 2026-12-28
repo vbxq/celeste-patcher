@@ -1,7 +1,9 @@
 package gg.celeste.manager
 
 import gg.celeste.manager.installer.util.DiscordFile
+import gg.celeste.manager.installer.util.ModuleFile
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -49,6 +51,17 @@ class DiscordFileTest {
     fun aFileSignedBySomebodyElseIsRefused() {
         val other = System.getenv("OTHER_APK")
         assumeTrue("OTHER_APK is not set", other != null)
-        assertThrows(IllegalStateException::class.java) { DiscordFile.check(File(other!!), version) }
+        val refusal = assertThrows(IllegalStateException::class.java) { DiscordFile.check(File(other!!), version) }
+        assertTrue(refusal.message, "not signed by Discord" in refusal.message!!)
+    }
+
+    @Test
+    fun aModuleFromBeforeThisInstallerIsRefusedAndOneOfSomebodyElseToo() {
+        val old = System.getenv("OTHER_APK")
+        assumeTrue("OTHER_APK is not set", old != null)
+        val refusal = assertThrows(IllegalStateException::class.java) { ModuleFile.check(File(old!!), File(old)) }
+        assertTrue(refusal.message, "this installer needs" in refusal.message!!)
+        val foreign = assertThrows(IllegalStateException::class.java) { ModuleFile.check(apk, File(old!!)) }
+        assertTrue(foreign.message, "not signed as the installer" in foreign.message!!)
     }
 }
