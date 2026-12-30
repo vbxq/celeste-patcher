@@ -3,14 +3,13 @@ import { logger } from "@lib/utils/logger";
 import { createSimpleFilter } from "@metro/factories";
 import { createLazyModule } from "@metro/lazy";
 
+import links from "../../links/links.json";
+
 // the app knows an invitation by celeste.gg/CODE alone; the longer form is the same invitation
 const LONG_INVITE = /https?:\/\/(?:www\.|alpha\.)?celeste\.gg\/invite\//gi;
 
-// the first words that are pages of the site: no invitation has such a code
-const PAGES = new Set(("account-standing activate activities activity app application-directory apps arrive authorize-ip authorize-payment billing channels "
-    + "collectibles-shop connect connections developers discovery domain-migration download events family-center forgot game-shop games gifts guidelines "
-    + "guild-discovery guilds handoff help invite leave library login message-requests oauth2 popout privacy quest-home quests ra redeem register reject-ip "
-    + "reject-mfa report reset settings shop store template terms tos users verify verify-request voice wasntme welcome widget").split(" "));
+// the first words that are pages of the site or places of the app: no invitation has such a code
+const PAGES = new Set([...links.pages, ...links.app.map(place => place.split("/")[0])]);
 const isPage = (link: any) => link?.type === "INVITE" && PAGES.has(String(link.code).toLowerCase());
 
 const CodedLinks = createLazyModule(createSimpleFilter(

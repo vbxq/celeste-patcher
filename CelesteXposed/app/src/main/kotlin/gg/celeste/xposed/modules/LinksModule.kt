@@ -8,24 +8,24 @@ import android.os.Bundle
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.callbacks.XC_LoadPackage
+import gg.celeste.links.Links
+import gg.celeste.xposed.BuildConfig
 import gg.celeste.xposed.Module
 import gg.celeste.xposed.Utils.Log
 
 /** a link of Celeste that android gives to the app: an invitation, a place inside the app, or a page that belongs to the browser */
 object LinksModule : Module() {
     private val HOSTS = setOf("celeste.gg", "www.celeste.gg", "alpha.celeste.gg")
-    private val PAGES = setOf("terms", "privacy", "guidelines", "rules", "download", "developers", "admin", "status", "blog", "safety", "company", "discovery", "register", "help", "tos", "arrive", "leave", "widget", "popout", "account-standing", "forgot")
-    private val INSIDE = setOf("channels", "template", "events", "users", "gifts", "login", "ra", "oauth2", "activities", "settings", "shop", "quests", "verify", "reset", "connections")
+    private val PLACES = BuildConfig.LINKS_IN_APP.map { it.substringBefore('/') }.toSet()
+    private val LINKS = Links(BuildConfig.LINKS_IN_APP, BuildConfig.LINK_PAGES)
 
     /** the address the app understands, or null when the page is not for the app */
-    fun forApp(host: String, path: List<String>, rest: String): String? {
-        if (host.lowercase() !in HOSTS) return null
-        val first = path.firstOrNull()?.lowercase() ?: return null
+    fun forApp(path: List<String>, rest: String): String? {
+        if (LINKS.place(path) == Links.Place.BROWSER) return null
         return when {
-            first == "invite" && path.size > 1 -> "https://celeste.gg/${path[1]}$rest"
-            first in INSIDE -> "https://discord.com/${path.joinToString("/")}$rest"
-            first in PAGES || path.size > 1 -> null
-            else -> "https://celeste.gg/${path[0]}$rest"
+            path.size == 1 && path[0].lowercase() !in PLACES -> "https://celeste.gg/${path[0]}$rest"
+            path[0].lowercase() == "invite" -> "https://celeste.gg/${path[1]}$rest"
+            else -> "https://discord.com/${path.joinToString("/")}$rest"
         }
     }
 
@@ -33,8 +33,9 @@ object LinksModule : Module() {
         val uri = intent?.data ?: return
         if (intent.action != Intent.ACTION_VIEW || (uri.scheme != "https" && uri.scheme != "http") || uri.host?.lowercase() !in HOSTS) return
         val rest = (uri.encodedQuery?.let { "?$it" } ?: "") + (uri.encodedFragment?.let { "#$it" } ?: "")
-        val to = forApp(uri.host!!, uri.pathSegments, rest)
-        Log.i("Link: $uri -> ${to ?: "the browser"}")
+        val to = forApp(uri.pathSegments, rest)
+        // the link of a mail carries a word that opens an account: only its page is written down
+        Log.i("Link: /${uri.pathSegments.firstOrNull().orEmpty()} -> ${if (to != null) "the app" else "the browser"}")
         if (to != null) {
             intent.data = Uri.parse(to)
             return
@@ -43,7 +44,7 @@ object LinksModule : Module() {
         intent.action = Intent.ACTION_MAIN
         val page = Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         page.selector = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_BROWSER)
-        runCatching { activity.startActivity(page) }.onFailure { Log.e("No browser for $uri: ${it.message}") }
+        runCatching { activity.startActivity(page) }.onFailure { Log.e("No browser for a page: ${it.javaClass.simpleName}") }
     }
 
     override fun onLoad(packageParam: XC_LoadPackage.LoadPackageParam) {

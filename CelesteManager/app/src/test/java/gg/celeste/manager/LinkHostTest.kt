@@ -1,5 +1,6 @@
 package gg.celeste.manager
 
+import gg.celeste.links.Links.Place
 import gg.celeste.manager.installer.util.ManifestPatcher
 import gg.celeste.manager.ui.activity.LinkActivity
 import org.junit.Assert.assertEquals
@@ -17,10 +18,29 @@ class LinkHostTest {
         for (host in listOf("app", "action", "sdk")) assertEquals(host, ManifestPatcher.linkHost(host))
     }
 
+    private fun place(path: String) = LinkActivity.LINKS.place(path.split("/"))
+
     @Test
-    fun placesOfTheAppGoToItAndPagesToTheBrowser() {
-        for (path in listOf("fun", "invite/fun", "channels/1/2", "template/abc", "events/1/2")) assertEquals(path, true, LinkActivity.isForApp(path.split("/")))
-        for (path in listOf("terms", "download", "api/v9/gateway", "some/page", "Terms")) assertEquals(path, false, LinkActivity.isForApp(path.split("/")))
-        assertEquals(false, LinkActivity.isForApp(emptyList()))
+    fun aPageOfTheSiteOpensInTheBrowser() {
+        for (page in BuildConfig.LINK_PAGES) for (path in listOf(page, page.uppercase(), "$page/", "$page/some/thing")) assertEquals(path, Place.BROWSER, place(path))
+        for (path in listOf("authorize-ip", "verify", "reset", "wasntme/some-word", "account-revert", "forgot", "help", "help/12-an-article", "blog", "fr/blog", "download", "terms", "fr", "login", "register", "servers/123", "connections", "connections/github/authorize"))
+            assertEquals(path, Place.BROWSER, place(path))
+    }
+
+    @Test
+    fun aPlaceOfTheAppOpensInIt() {
+        for (path in listOf("invite/fun", "Invite/Fun", "channels/1/2", "channels/@me/2/3", "users/1", "template/abc", "events/1/2", "gifts/abc", "ra/abc", "shop", "app", "login/one-time")) assertEquals(path, Place.APP, place(path))
+    }
+
+    @Test
+    fun anInvitationIsKnownByItsCodeAndAServersOwnAddressIsAskedOf() {
+        for (code in listOf("Zf3kQm9P", "abcdefg2", "aBcdefgh")) assertEquals(code, Place.APP, place(code))
+        for (word in listOf("fun", "my-server", "careers", "download2", "abcdefgh")) assertEquals(word, Place.MAYBE_A_SERVER, place(word))
+    }
+
+    @Test
+    fun whatNobodyKnowsGoesToTheBrowser() {
+        for (path in listOf("", "some/page", "a.page", "x", "a_word", "a-word-longer-than-any-server-may-take", "invite", "channels", "%20")) assertEquals(path, Place.BROWSER, place(path))
+        assertEquals(Place.BROWSER, LinkActivity.LINKS.place(emptyList()))
     }
 }

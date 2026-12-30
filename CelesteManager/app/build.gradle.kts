@@ -16,14 +16,15 @@ android {
         applicationId = "gg.celeste.manager"
         minSdk = 28
         targetSdk = 36
-        versionCode = 1600
-        versionName = "1.6.0"
+        versionCode = 1610
+        versionName = "1.6.1"
 
         buildConfigField("String", "GIT_BRANCH", "\"${getCurrentBranch()}\"")
         buildConfigField("String", "GIT_COMMIT", "\"${getLatestCommit()}\"")
         buildConfigField("boolean", "GIT_LOCAL_COMMITS", "${hasLocalCommits()}")
         buildConfigField("boolean", "GIT_LOCAL_CHANGES", "${hasLocalChanges()}")
 
+        for ((name, words) in linkWords()) buildConfigField("String[]", name, words)
         for ((name, value) in firebaseWords()) buildConfigField("String", name, "\"$value\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -31,6 +32,8 @@ android {
             useSupportLibrary = true
         }
     }
+
+    sourceSets.named("main") { java.srcDir(rootProject.file("../links/kotlin")) }
 
     signingConfigs {
         create("release") {
@@ -189,4 +192,10 @@ fun firebaseWords(): Map<String, String> {
         "FIREBASE_STORAGE_BUCKET" to word(info, "storage_bucket"),
         "FIREBASE_DATABASE_URL" to word(info, "firebase_url"),
     )
+}
+
+// links/links.json, the one list of what opens in the app
+fun linkWords(): Map<String, String> {
+    val held = groovy.json.JsonSlurper().parse(rootProject.file("../links/links.json")) as Map<*, *>
+    return mapOf("LINKS_IN_APP" to "app", "LINK_PAGES" to "pages").mapValues { (_, key) -> (held[key] as List<*>).joinToString(",", "{", "}") { "\"$it\"" } }
 }

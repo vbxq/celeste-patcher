@@ -7,12 +7,12 @@ import { AlertActionButton, AlertActions, AlertModal } from "@metro/common/compo
 import { AppState, Linking, Platform } from "react-native";
 
 // the app of the iphone keeps the script with the higher number, of the one it came with and the newest release's: raise it with each release
-export const SCRIPT = "celeste-script:7";
+export const SCRIPT = "celeste-script:8";
 
 // what the release this script goes out with holds: CelesteXposed's versionName, the VERSION of the iphone's app
 const NEWEST = {
     android: {
-        version: "1.7.0",
+        version: "1.7.1",
         // the installers before it put the newest CelesteXposed in the Discord they know
         discord: 359024,
         how: "Download the new CelesteManager, open it and press Update. You stay signed in.",

@@ -12,9 +12,13 @@ android {
         applicationId = "gg.celeste.xposed"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1700
-        versionName = "1.7.0"
+        versionCode = 1710
+        versionName = "1.7.1"
+
+        for ((name, words) in linkWords()) buildConfigField("String[]", name, words)
     }
+
+    sourceSets.named("main") { java.srcDir(rootProject.file("../links/kotlin")) }
 
     signingConfigs {
         create("release") {
@@ -58,4 +62,10 @@ dependencies {
     implementation("io.ktor:ktor-client-core:3.3.1")
     implementation("io.ktor:ktor-client-cio:3.3.1")
     implementation("dev.rushii:libunbound:1.0.0")
+}
+
+// links/links.json, the one list of what opens in the app
+fun linkWords(): Map<String, String> {
+    val held = groovy.json.JsonSlurper().parse(rootProject.file("../links/links.json")) as Map<*, *>
+    return mapOf("LINKS_IN_APP" to "app", "LINK_PAGES" to "pages").mapValues { (_, key) -> (held[key] as List<*>).joinToString(",", "{", "}") { "\"$it\"" } }
 }
