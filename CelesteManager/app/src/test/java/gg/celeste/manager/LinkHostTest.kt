@@ -23,13 +23,13 @@ class LinkHostTest {
     @Test
     fun aPageOfTheSiteOpensInTheBrowser() {
         for (page in BuildConfig.LINK_PAGES) for (path in listOf(page, page.uppercase(), "$page/", "$page/some/thing")) assertEquals(path, Place.BROWSER, place(path))
-        for (path in listOf("authorize-ip", "verify", "reset", "wasntme/some-word", "account-revert", "forgot", "help", "help/12-an-article", "blog", "fr/blog", "download", "terms", "fr", "login", "register", "servers/123", "connections", "connections/github/authorize"))
+        for (path in listOf("authorize-ip", "verify", "reset", "wasntme/some-word", "account-revert", "forgot", "help", "help/12-an-article", "blog", "fr/blog", "download", "terms", "fr", "login", "register", "servers/123", "connections/github/authorize", "oauth2/authorize", "settings/premium", "gifts/abc"))
             assertEquals(path, Place.BROWSER, place(path))
     }
 
     @Test
     fun aPlaceOfTheAppOpensInIt() {
-        for (path in listOf("invite/fun", "Invite/Fun", "channels/1/2", "channels/@me/2/3", "users/1", "template/abc", "events/1/2", "gifts/abc", "ra/abc", "shop", "app", "login/one-time")) assertEquals(path, Place.APP, place(path))
+        for (path in listOf("invite/fun", "Invite/Fun", "channels/1/2", "channels/@me/2/3", "users/1", "template/abc", "events/1/2", "ra/abc", "shop", "quests/1", "app")) assertEquals(path, Place.APP, place(path))
     }
 
     @Test
