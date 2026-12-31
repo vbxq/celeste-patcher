@@ -6,6 +6,7 @@ import { injectFluxInterceptor } from "./api/flux";
 import { patchJsx } from "./api/react/jsx";
 import * as lib from "./lib";
 import patchDaveDowngrade from "./celesteDave";
+import hideEmptyPages from "./celesteHidden";
 import patchCelesteLinks from "./celesteLinks";
 import tellNoScreenShare from "./celesteScreenShare";
 import patchCelesteShop from "./celesteShop";
@@ -19,6 +20,7 @@ export default async () => {
         tellNoScreenShare(),
         patchCelesteLinks(),
         patchCelesteShop(),
+        hideEmptyPages(),
         keepWelcomePage(),
         patchLogHook(),
         patchJsx(),

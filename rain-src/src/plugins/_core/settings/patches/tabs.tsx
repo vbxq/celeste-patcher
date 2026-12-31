@@ -11,8 +11,8 @@ import { CustomPageRenderer, wrapOnPress } from "./shared";
 const settingConstants = findByPropsLazy("SETTING_RENDERER_CONFIG");
 const createListModule = findByPropsLazy("createList");
 
-// pages of Discord's that have nothing of ours to show: the makers of its app, its news, its debug logs
-const NOT_OURS = ["ACKNOWLEDGEMENTS", "CHANGE_LOG", "UPLOAD_DEBUG_LOGS"];
+// pages of Discord's that have nothing of ours to show: the makers of its app, its news, its debug logs, and the parents and their children
+const NOT_OURS = ["ACKNOWLEDGEMENTS", "CHANGE_LOG", "UPLOAD_DEBUG_LOGS", "FAMILY_CENTER", "FAMILY_CENTER_PARENTAL_CONTROLS"];
 
 export function patchTabsUI(unpatches: (() => void | boolean)[]) {
     const getRows = () => Object.values(registeredSections)
