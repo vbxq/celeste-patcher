@@ -1,3 +1,4 @@
+import java.io.File
 import java.io.ByteArrayOutputStream
 
 plugins {
@@ -206,6 +207,6 @@ fun linkWords(): Map<String, String> {
 fun moduleVersion(): Int =
     Regex("""versionCode = (\d+)""").find(rootProject.file("../CelesteXposed/app/build.gradle.kts").readText())!!.groupValues[1].toInt()
 
-// the public halves of the keys that sign our releases, the later one outranks the first
+// the public halves of the keys that sign our releases, the later one outranks the first; a trial brings its own, signed/release.py gives none of it out
 fun releaseKeys(): String =
-    rootProject.file("../signed/keys.txt").readLines().filter { it.isNotBlank() }.joinToString(",", "{", "}") { "\"$it\"" }
+    (System.getenv("CELESTE_TRIAL_KEYS")?.let(::File) ?: rootProject.file("../signed/keys.txt")).readLines().filter { it.isNotBlank() }.joinToString(",", "{", "}") { "\"$it\"" }

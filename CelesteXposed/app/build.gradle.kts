@@ -1,3 +1,4 @@
+import java.io.File
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -72,9 +73,9 @@ fun linkWords(): Map<String, String> {
     return mapOf("LINKS_IN_APP" to "app", "LINK_PAGES" to "pages").mapValues { (_, key) -> (held[key] as List<*>).joinToString(",", "{", "}") { "\"$it\"" } }
 }
 
-// the public halves of the keys that sign our releases, the later one outranks the first
+// the public halves of the keys that sign our releases, the later one outranks the first; a trial brings its own, signed/release.py gives none of it out
 fun releaseKeys(): String =
-    rootProject.file("../signed/keys.txt").readLines().filter { it.isNotBlank() }.joinToString(",", "{", "}") { "\"$it\"" }
+    (System.getenv("CELESTE_TRIAL_KEYS")?.let(::File) ?: rootProject.file("../signed/keys.txt")).readLines().filter { it.isNotBlank() }.joinToString(",", "{", "}") { "\"$it\"" }
 
 // the script that goes out with this module: an older one is not taken
 fun scriptNumber(): Int =
