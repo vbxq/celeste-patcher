@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Environment
 import android.provider.Settings
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -13,32 +14,35 @@ import androidx.paging.PagingConfig
 import androidx.paging.cachedIn
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
+import gg.celeste.manager.BuildConfig
+import gg.celeste.manager.R
 import gg.celeste.manager.domain.manager.DownloadManager
+import gg.celeste.manager.domain.manager.DownloadResult
 import gg.celeste.manager.domain.manager.InstallManager
 import gg.celeste.manager.domain.manager.InstallMethod
 import gg.celeste.manager.domain.manager.PreferenceManager
+import gg.celeste.manager.domain.manager.ReleaseManager
 import gg.celeste.manager.domain.repository.RestRepository
 import gg.celeste.manager.installer.Installer
 import gg.celeste.manager.installer.session.SessionInstaller
 import gg.celeste.manager.installer.shizuku.ShizukuInstaller
-import gg.celeste.manager.network.dto.Release
 import gg.celeste.manager.network.utils.CommitsPagingSource
-import gg.celeste.manager.network.utils.ifSuccessful
 import gg.celeste.manager.utils.DiscordVersion
 import gg.celeste.manager.utils.isMiui
+import gg.celeste.manager.utils.showToast
+import gg.celeste.signed.SignedList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.security.DigestInputStream
-import java.security.MessageDigest
 
 class HomeViewModel(
     private val repo: RestRepository,
     val context: Context,
     val prefs: PreferenceManager,
     val installManager: InstallManager,
-    private val downloadManager: DownloadManager
+    private val downloadManager: DownloadManager,
+    private val releases: ReleaseManager
 ) : ScreenModel {
 
     private val cacheDir = context.externalCacheDir ?: File(
@@ -46,7 +50,7 @@ class HomeViewModel(
         Environment.DIRECTORY_DOWNLOADS
     ).resolve("CelesteManager").also { it.mkdirs() }
 
-    var release by mutableStateOf<Release?>(null)
+    var release by mutableStateOf<SignedList?>(null)
         private set
 
     var showUpdateDialog by mutableStateOf(false)
@@ -94,34 +98,29 @@ class HomeViewModel(
 
     fun checkForUpdate() {
         screenModelScope.launch {
-            repo.getLatestRelease("vbxq/celeste-patcher").ifSuccessful {
-                release = it
-                showUpdateDialog = it.hasOtherManager(withContext(Dispatchers.IO) { ownSha256() })
-                if (prefs.moduleVersion != it.tagName) {
-                    prefs.moduleVersion = it.tagName
-                    val module = File(cacheDir, "xposed.apk")
-                    if (module.exists()) module.delete()
-                }
-            }
+            val newest = releases.newest() ?: return@launch
+            release = newest
+            showUpdateDialog = newest.file(ReleaseManager.MANAGER).number > BuildConfig.VERSION_CODE
         }
-    }
-
-    private fun ownSha256(): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        DigestInputStream(File(context.applicationInfo.sourceDir).inputStream(), digest).use {
-            val buffer = ByteArray(1 shl 16)
-            while (it.read(buffer) >= 0) Unit
-        }
-        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     fun downloadAndInstallUpdate() {
+        val release = release ?: return
         screenModelScope.launch {
             val update = File(cacheDir, "update.apk")
             if (update.exists()) update.delete()
             isUpdating = true
-            downloadManager.downloadUpdate(update)
+            val file = release.file(ReleaseManager.MANAGER)
+            val result = downloadManager.download(release.address(file), update) {}
+            val fault = withContext(Dispatchers.IO) { runCatching { file.check(update) }.exceptionOrNull() }
             isUpdating = false
+
+            if (result !is DownloadResult.Success || fault != null) {
+                Log.w("CelesteReleases", "the new installer is not used: $result", fault)
+                update.delete()
+                context.showToast(if (result is DownloadResult.Success) R.string.msg_download_verify_failed else R.string.msg_download_failed)
+                return@launch
+            }
 
             val installer: Installer = when (prefs.installMethod) {
                 InstallMethod.DEFAULT -> SessionInstaller(context)

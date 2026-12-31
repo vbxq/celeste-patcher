@@ -75,11 +75,10 @@ class HomeScreen : Screen {
 
         if (
             viewModel.showUpdateDialog &&
-            viewModel.release != null &&
             !BuildConfig.DEBUG
         ) {
             UpdateDialog(
-                release = viewModel.release!!,
+                version = "v${viewModel.release?.version}",
                 isUpdating = viewModel.isUpdating,
                 onDismiss = { viewModel.showUpdateDialog = false },
                 onConfirm = {

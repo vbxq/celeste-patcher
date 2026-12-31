@@ -1,7 +1,7 @@
 import { fileExists, readFile, writeFile } from "@api/native/fs";
 import { FluxDispatcher } from "@metro/common";
 import { create } from "zustand";
-import { createJSONStorage, persist, StorageValue } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 
 export const createFileStorage = (filePath: string) => {
     return {
@@ -25,36 +25,6 @@ export const createFileStorage = (filePath: string) => {
         removeItem: async (name: string): Promise<void> => {
             // we dont need this
         },
-    };
-};
-
-export const createFlattenedFileStorage = <T>(filePath: string) => {
-    return {
-        getItem: async (name: string): Promise<string | null> => {
-            try {
-                const exists = await fileExists(filePath);
-                if (!exists) return null;
-                const content = await readFile(filePath);
-                const data = JSON.parse(content);
-                if (data.state) return content;
-                const wrapped: StorageValue<T> = {
-                    state: data,
-                    version: 0,
-                };
-                return JSON.stringify(wrapped);
-            } catch (e) {
-                return null;
-            }
-        },
-        setItem: async (name: string, value: string): Promise<void> => {
-            try {
-                const parsed = JSON.parse(value) as StorageValue<T>;
-                const rawState = JSON.stringify(parsed.state);
-                await writeFile(filePath, rawState);
-            } catch (e) {
-            }
-        },
-        removeItem: async () => {},
     };
 };
 

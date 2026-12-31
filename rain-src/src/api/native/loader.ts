@@ -44,17 +44,6 @@ export function getLoaderVersion(): string | null {
     return null;
 }
 
-export function isLoaderConfigSupported() {
-    if (isRainLoader()) {
-        return true;
-    }
-    if (isPyonLoader()) {
-        return true;
-    }
-
-    return false;
-}
-
 export function getThemeFilePath() {
     if (isRainLoader() || isPyonLoader()) {
         return "current-theme.json";
@@ -122,8 +111,4 @@ export function isSysColorsSupported() {
     if (isPyonLoader()) {
         return pyonLoaderIdentity.isSysColorsSupported;
     }
-}
-
-export function getLoaderConfigPath() {
-    return "loader.json";
 }

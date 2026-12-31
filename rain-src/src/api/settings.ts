@@ -1,8 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-import { getLoaderConfigPath } from "./native/loader";
-import { createFileStorage, createFlattenedFileStorage } from "./storage";
+import { createFileStorage } from "./storage";
 
 export interface Settings {
   debuggerUrl: string;
@@ -26,14 +25,6 @@ export interface Settings {
   experimentsConfirmed?: boolean;
   appUpdateSaid?: string;
   appUpdateSaidAt?: number;
-}
-
-export interface LoaderConfig {
-  customLoadUrl: {
-    enabled: boolean;
-    url: string;
-  };
-  loadReactDevTools: boolean;
 }
 
 interface SettingsStore extends Settings {
@@ -89,29 +80,7 @@ export const useSettings = create<SettingsStore>()(
     )
 );
 
-interface LoaderConfigStore extends LoaderConfig {
-  updateLoaderConfig: (config: Partial<LoaderConfig>) => void;
-}
-
-export const useLoaderConfig = create<LoaderConfigStore>()(
-    persist(
-        set => ({
-            customLoadUrl: {
-                enabled: false,
-                url: "http://localhost:4040/rain.js",
-            },
-            loadReactDevTools: false,
-            updateLoaderConfig: newConfig => set(state => ({ ...state, ...newConfig })),
-        }),
-        {
-            name: "loader-config",
-            storage: createJSONStorage(() => createFlattenedFileStorage<LoaderConfig>(getLoaderConfigPath())),
-        }
-    )
-);
-
 export const settings = () => useSettings.getState();
-export const loaderConfig = () => useLoaderConfig.getState();
 
 export const useAssetBrowserSettings = () => {
     const settings = useSettings(state => state.assetBrowser);

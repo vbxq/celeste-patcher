@@ -16,8 +16,8 @@ android {
         applicationId = "gg.celeste.manager"
         minSdk = 28
         targetSdk = 36
-        versionCode = 1610
-        versionName = "1.6.1"
+        versionCode = 1620
+        versionName = "1.6.2"
 
         buildConfigField("String", "GIT_BRANCH", "\"${getCurrentBranch()}\"")
         buildConfigField("String", "GIT_COMMIT", "\"${getLatestCommit()}\"")
@@ -25,6 +25,7 @@ android {
         buildConfigField("boolean", "GIT_LOCAL_CHANGES", "${hasLocalChanges()}")
 
         buildConfigField("int", "MODULE", "${moduleVersion()}")
+        buildConfigField("String[]", "KEYS", releaseKeys())
         for ((name, words) in linkWords()) buildConfigField("String[]", name, words)
         for ((name, value) in firebaseWords()) buildConfigField("String", name, "\"$value\"")
 
@@ -34,7 +35,7 @@ android {
         }
     }
 
-    sourceSets.named("main") { java.srcDir(rootProject.file("../links/kotlin")) }
+    sourceSets.named("main") { java.srcDirs(rootProject.file("../links/kotlin"), rootProject.file("../signed/kotlin")) }
 
     signingConfigs {
         create("release") {
@@ -204,3 +205,7 @@ fun linkWords(): Map<String, String> {
 // the versionCode of the CelesteXposed that goes out with this installer: an older one is not put in the app
 fun moduleVersion(): Int =
     Regex("""versionCode = (\d+)""").find(rootProject.file("../CelesteXposed/app/build.gradle.kts").readText())!!.groupValues[1].toInt()
+
+// the public halves of the keys that sign our releases, the later one outranks the first
+fun releaseKeys(): String =
+    rootProject.file("../signed/keys.txt").readLines().filter { it.isNotBlank() }.joinToString(",", "{", "}") { "\"$it\"" }

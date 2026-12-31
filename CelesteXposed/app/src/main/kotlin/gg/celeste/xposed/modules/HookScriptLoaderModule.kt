@@ -1,9 +1,7 @@
 package gg.celeste.xposed.modules
 
 import android.content.res.AssetManager
-import android.content.res.XModuleResources
 import android.content.Context
-import de.robv.android.xposed.IXposedHookZygoteInit
 import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.callbacks.XC_LoadPackage
 import gg.celeste.xposed.Constants
@@ -23,28 +21,19 @@ import java.lang.reflect.Method
  *
  * Preload scripts should be placed in the [PRELOADS_DIR] directory inside the module's files directory.
  *
- * The main bundle should be placed in the [Constants.CACHE_DIR] directory named [Constants.MAIN_SCRIPT_FILE].
- * If the bundle file does not exist, it will attempt to load `assets://revenge.bundle` from the module's assets.
+ * The main script is the one [UpdaterModule.script] keeps, looked at again before each run.
  */
 object HookScriptLoaderModule : Module() {
     private lateinit var preloadsDir: File
-    private lateinit var mainScript: File
 
     // Directory to read loader config from when checking disable flag
     private var moduleFilesDir: File? = null
 
     private var installedAt = 0L
 
-    private lateinit var modulePath: String
-    private lateinit var resources: XModuleResources
-
     const val PRELOADS_DIR = "preloads"
     private const val SCREEN_WAIT_MS = 4000L
     private const val NEWER_SCRIPT_WAIT_MS = 20_000L
-
-    override fun onInit(startupParam: IXposedHookZygoteInit.StartupParam) {
-        this@HookScriptLoaderModule.modulePath = startupParam.modulePath
-    }
 
     override fun onContext(context: android.content.Context) {
         // Keep a reference to the module's files directory so we can check the loader config
@@ -67,15 +56,12 @@ object HookScriptLoaderModule : Module() {
         val loadFromAssets: Method,
         val loadFromFile: Method,
         val runFile: (thisObject: Any?, args: Array<Any?>, path: String) -> Unit,
-        val runAsset: (thisObject: Any?, args: Array<Any?>, assets: AssetManager, url: String) -> Unit,
     )
 
     override fun onLoad(packageParam: XC_LoadPackage.LoadPackageParam) = with(packageParam) {
-        val cacheDir = File(appInfo.dataDir, Constants.CACHE_DIR).apply { asDir() }
         val filesDir = File(appInfo.dataDir, Constants.FILES_DIR).apply { asDir() }
 
         preloadsDir = File(filesDir, PRELOADS_DIR).apply { asDir() }
-        mainScript = File(cacheDir, Constants.MAIN_SCRIPT_FILE).apply { asFile() }
 
         val targets = listOf(
             "com.facebook.react.runtime.ReactInstance\$loadJSBundle$1",
@@ -100,9 +86,6 @@ object HookScriptLoaderModule : Module() {
             runFile = { self, args, path ->
                 XposedBridge.invokeOriginalMethod(fromFile, self, arrayOf(path, path, args[2]))
             },
-            runAsset = { self, args, assets, url ->
-                XposedBridge.invokeOriginalMethod(fromAssets, self, arrayOf(assets, url, args[2]))
-            },
         )
     }.onFailure {
         Log.e("Failed to resolve script loading methods in ${instance.name}:", it)
@@ -123,9 +106,6 @@ object HookScriptLoaderModule : Module() {
         LoaderTarget(
             fromAssets, fromFile,
             runFile = { _, args, path -> XposedBridge.invokeOriginalMethod(fromFile, null, arrayOf(args[0], path, path)) },
-            runAsset = { _, args, assets, url ->
-                XposedBridge.invokeOriginalMethod(fromAssets, null, arrayOf(args[0], assets, url))
-            },
         )
     }.onFailure {
         Log.e("Failed to resolve ReactInstance script loader accessors:", it)
@@ -147,6 +127,8 @@ object HookScriptLoaderModule : Module() {
         }
     }
 
+    private fun keptScript() = UpdaterModule.script.now { Log.e("The kept script does not run", it) }?.file
+
     private fun HookScope.runCustomScripts(target: LoaderTarget) {
         Log.i("Running custom scripts...")
 
@@ -155,14 +137,14 @@ object HookScriptLoaderModule : Module() {
             val ready = async {
                 withTimeoutOrNull(SCREEN_WAIT_MS) { HookStateHolder.readyDeferred.join() } ?: Log.w("No screen after $SCREEN_WAIT_MS ms, the scripts run without")
             }
-            val isCustomUrl = UpdaterModule.isCustomUrlEnabled
+            val kept = keptScript()
 
             // a script from before this installation was written for the app that stood here then
             // it is waited for once: a slow network or a clock that was wrong does not hold every start
-            val waited = File(mainScript.parentFile, "waited.txt")
-            val former = mainScript.exists() && mainScript.lastModified() < installedAt && !(waited.exists() && waited.readText() == "$installedAt")
-            if (!mainScript.exists() || former || isCustomUrl) {
-                val reason = if (isCustomUrl) "Custom URL enabled" else if (former) "Main script is older than this installation" else "Main script does not exist"
+            val waited = File(preloadsDir.parentFile, "waited.txt")
+            val former = kept != null && kept.lastModified() < installedAt && !(waited.exists() && waited.readText() == "$installedAt")
+            if (kept == null || former) {
+                val reason = if (former) "Main script is older than this installation" else "Main script does not exist"
                 Log.i("$reason, downloading before load...")
                 val download = async {
                     val job = UpdaterModule.downloadScript(showUpdateDialog = false)
@@ -208,14 +190,7 @@ object HookScriptLoaderModule : Module() {
             if (injectionDisabled) {
                 Log.i("Bundle injection disabled by loader config - skipping main bundle execution")
             } else {
-                if (mainScript.exists()) runScriptFile(mainScript)
-                else {
-                    Log.i("Main script does not exist, falling back")
-
-                    if (!::resources.isInitialized) resources = XModuleResources.createInstance(modulePath, null)
-
-                    target.runAsset(thisObject, args, resources.assets, "assets://revenge.bundle")
-                }
+                keptScript()?.let(runScriptFile) ?: Log.w("There is no script of ours, the app starts without")
             }
         } catch (e: Throwable) {
             Log.e("Unable to run scripts:", e)

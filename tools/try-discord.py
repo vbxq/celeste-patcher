@@ -5,7 +5,7 @@
   tools/try-discord.py 359024           that one
   tools/try-discord.py 359024 --still   only what the files say, no emulator (a minute)
 
-It uses release/ (what ./build.sh gathers), or the newest release of Celeste with --published. The page is WORK/page.md, its pictures beside it.
+It uses release/ (what ./build.sh gathers, signed by signed/release.py), or the newest release of Celeste with --published. The page is WORK/page.md, its pictures beside it.
 To change the version people get: DiscordVersion.BASE in CelesteManager/.../utils/VersionUtils.kt, one line, once the page is good.
 
 To go past the first page it needs an account made for this: --account DIR, a folder with the files email, password and, to try a link and a
@@ -216,6 +216,14 @@ class Phone:
         self.sh(f"chown {owner}:ext_data_rw {to}")
 
 
+def lay(phone, files, name, folder, owner):
+    """the signed list of these files, where the application keeps the one it believes; one that is newer than the published one stays"""
+    words = phone.work / "signed"
+    words.write_text((files / "celeste.json.sig").read_text().strip() + "\n" + (files / "celeste.json").read_text())
+    phone.adb("push", "-q", words, "/data/local/tmp/signed")
+    phone.sh(f"mkdir -p {folder}; cp /data/local/tmp/signed {folder}/{name}; chown -R {owner}:{owner} {folder}; restorecon -R {folder}")
+
+
 def install(phone, version, discord, files):
     say("\n## The installation")
     out = phone.adb("install", files / "CelesteManager.apk")
@@ -236,7 +244,7 @@ def install(phone, version, discord, files):
              f"sed -i '/discord_version/d; s#</map>#<string name=\"discord_version\">{version}</string></map>#' {prefs}; chown {owner}:{owner} {prefs}; restorecon {prefs}")
     phone.launch(MANAGER)
     time.sleep(8)
-    # the installer throws its copy of the module away at the first start after a release: ours goes in behind that
+    lay(phone, files, "release.signed", f"/data/user/0/{MANAGER}/files", owner)
     phone.give(files / "CelesteXposed.apk", f"{cache}/xposed.apk", owner)
     phone.adb("logcat", "-c")
     if "Start update" in phone.words():
@@ -292,13 +300,14 @@ def play(phone, files, account):
     words, log = look(phone, "3_first_start", 40)
     lost = {re.sub(r"^LOST: ", "", x) for x in re.findall(r"LOST: .*", log)}
     good("the first start after the installation", bool(words) and not BROKEN.search(words) and not lost - known(), "; ".join(sorted(lost - known())) or "3_first_start.png")
-    # the script of these files, not the published one; with its etag kept the app does not fetch the other
-    cache = f"/data/user/0/{APP}/cache/pyoncord"
+    # the script of these files, not the published one
+    scripts, owner = f"/data/user/0/{APP}/files/pyoncord/script", phone.sh(f"stat -c %U /data/user/0/{APP}").strip()
     phone.adb("push", "-q", files / "celeste.js", "/data/local/tmp/celeste.js")
-    phone.sh(f"cp /data/local/tmp/celeste.js {cache}/bundle.js && chown $(stat -c %U:%G {cache}/etag.txt) {cache}/bundle.js && restorecon {cache}/bundle.js")
+    phone.sh(f"mkdir -p {scripts}; cp /data/local/tmp/celeste.js {scripts}/{hashlib.sha256((files / 'celeste.js').read_bytes()).hexdigest()[:16]}-celeste.js")
+    lay(phone, files, "celeste.js.signed", scripts, owner)
     words, log = look(phone, "4_second_start", 40)
     good("it starts", bool(words) and not BROKEN.search(words) and bool(phone.sh(f"pidof {APP}").strip()), words.replace("\n", " | ")[:200] if BROKEN.search(words) else "")
-    good("our script runs", "Loading script: " + cache in log)
+    good("our script runs", "Loading script: " + scripts in log)
     good("it asks Celeste", "-> https://celeste.gg/" in log, f"{log.count('Redirect: ')} addresses changed")
     lost = {re.sub(r"^LOST: ", "", x) for x in re.findall(r"LOST: .*", log)}
     good("every hook of the module found its place", not lost - known(), "; ".join(sorted(lost - known())))
@@ -409,7 +418,7 @@ def main():
             if args.published:
                 files = work / "celeste"
                 files.mkdir()
-                for name in ("celeste.js", "CelesteManager.apk", "CelesteXposed.apk"):
+                for name in ("celeste.json", "celeste.json.sig", "celeste.js", "CelesteManager.apk", "CelesteXposed.apk"):
                     fetch(f"{RELEASE}/{name}", files / name)
             phone.start()
             if install(phone, version, discord, files):

@@ -1,7 +1,6 @@
 import { findAssetId } from "@api/assets";
 import { connectToDebugger, disconnectFromDebugger, hotReloadTheme, isConnectedToDebugger } from "@api/debug";
-import { isLoaderConfigSupported } from "@api/native/loader";
-import { useLoaderConfig, useSettings } from "@api/settings";
+import { useSettings } from "@api/settings";
 import { ErrorBoundary } from "@api/ui/components";
 import { semanticColors } from "@api/ui/components/color";
 import { createStyles, TextStyleSheet } from "@api/ui/styles";
@@ -25,7 +24,6 @@ const useStyles = createStyles({
 // todo: reimplement react devtools
 export default function Developer() {
     const settings = useSettings();
-    const loaderConfig = useLoaderConfig();
 
     const [isDebuggerConnected, setIsDebuggerConnected] = useState(isConnectedToDebugger());
 
@@ -81,37 +79,6 @@ export default function Developer() {
                             onPress={handleDebuggerConnect}
                         />
                     </TableRowGroup>
-                    {isLoaderConfigSupported() && (
-                        <TableRowGroup title={Strings.LOADER_CONFIG}>
-                            <TableSwitchRow
-                                label={Strings.LOAD_FROM_CUSTOM_URL}
-                                subLabel={Strings.LOAD_FROM_CUSTOM_URL_DEC}
-                                icon={<TableRow.Icon source={findAssetId("copy")} />}
-                                value={loaderConfig.customLoadUrl.enabled}
-                                onValueChange={(v: boolean) =>
-                                    loaderConfig.updateLoaderConfig({
-                                        customLoadUrl: { ...loaderConfig.customLoadUrl, enabled: v }
-                                    })
-                                }
-                            />
-                            {loaderConfig.customLoadUrl.enabled && (
-                                <TableRow label={
-                                    <TextInput
-                                        defaultValue={loaderConfig.customLoadUrl.url}
-                                        size="md"
-                                        onChange={(v: string) =>
-                                            loaderConfig.updateLoaderConfig({
-                                                customLoadUrl: { ...loaderConfig.customLoadUrl, url: v }
-                                            })
-                                        }
-                                        placeholder="http://localhost:4040/rain.js"
-                                        label={Strings.RAIN_URL}
-                                    />
-                                } />
-                            )}
-                        </TableRowGroup>
-                    )}
-
                     <TableRowGroup title={Strings.HOT_RELOAD_THEME}>
                         <TextInput
                             defaultValue={settings.hotReloadThemeUrl}

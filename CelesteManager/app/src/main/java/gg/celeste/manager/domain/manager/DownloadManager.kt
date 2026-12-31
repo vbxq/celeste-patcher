@@ -21,20 +21,6 @@ class DownloadManager(
     suspend fun downloadSplit(version: String, split: String, out: File, onProgressUpdate: (Float?) -> Unit): DownloadResult =
         download("${prefs.mirror.baseUrl}/tracker/download/$version/$split", out, onProgressUpdate)
 
-    suspend fun downloadCeleste(out: File, onProgressUpdate: (Float?) -> Unit) =
-        download(
-            "https://github.com/vbxq/celeste-patcher/releases/latest/download/CelesteXposed.apk",
-            out,
-            onProgressUpdate
-        )
-
-    suspend fun downloadUpdate(out: File) =
-        download(
-            "https://github.com/vbxq/celeste-patcher/releases/latest/download/CelesteManager.apk",
-            out
-        ) {
-        }
-
     /**
      * Start a cancellable download with the system [DownloadManager].
      * If the current [CoroutineScope] is cancelled, then the system download will be cancelled

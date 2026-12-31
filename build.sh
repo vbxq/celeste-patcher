@@ -25,3 +25,5 @@ cp "$ROOT/CelesteManager/app/build/outputs/apk/release/app-release.apk" "$RELEAS
 
 echo "release artifacts:"
 ls -la "$RELEASE/celeste.js" "$RELEASE/CelesteManager.apk" "$RELEASE/CelesteXposed.apk"
+# signs, checks and publishes: python3 signed/release.py publish android X.Y.Z release send
+python3 "$ROOT/signed/test_release.py"

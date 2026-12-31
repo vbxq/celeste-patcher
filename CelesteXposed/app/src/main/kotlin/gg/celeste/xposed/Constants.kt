@@ -5,8 +5,7 @@ class Constants {
         const val TARGET_PACKAGE = "com.discord"
 
         const val FILES_DIR = "files/pyoncord"
-        const val CACHE_DIR = "cache/pyoncord"
-        const val MAIN_SCRIPT_FILE = "bundle.js"
+        const val SCRIPT_DIR = "files/pyoncord/script"
 
 
         const val LOG_TAG = "Celeste"

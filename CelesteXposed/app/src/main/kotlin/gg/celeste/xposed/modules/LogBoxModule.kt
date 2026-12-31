@@ -1,21 +1,13 @@
 package gg.celeste.xposed.modules
 
-import android.animation.AnimatorSet
-import android.animation.ArgbEvaluator
-import android.animation.ValueAnimator
 import android.app.AlertDialog
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
-import android.os.Build
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
-import android.view.ViewGroup
-import android.widget.FrameLayout
-import android.view.animation.DecelerateInterpolator
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -27,10 +19,7 @@ import de.robv.android.xposed.callbacks.XC_LoadPackage
 import gg.celeste.xposed.Module
 import gg.celeste.xposed.Utils.Companion.reloadApp
 import gg.celeste.xposed.Utils.Log
-import gg.celeste.xposed.Constants
 import kotlinx.coroutines.*
-import kotlinx.serialization.decodeFromString
-import kotlinx.serialization.encodeToString
 import org.json.JSONObject
 import java.io.File
 
@@ -340,19 +329,13 @@ object LogBoxModule : Module() {
                 toggleSafeMode(context)
             })
 
-            // load Custom Bundle Button
-            container.addView(createButton(context, "Load Custom Bundle", colors) {
-                dialog.dismiss()
-                showCustomBundleDialog(context)
-            })
-
             // refetch Bundle Button
             container.addView(createButton(context, "Refetch Bundle", colors) {
                 dialog.dismiss()
                 showConfirmAction(
                     context, "Refetch Bundle",
                     "This will download the latest bundle from Github."
-                ) { refetchBundle(context) }
+                ) { refetchBundle() }
             })
 
             // toggle bundle injection
@@ -485,309 +468,6 @@ object LogBoxModule : Module() {
         setDialogWindowWidth(dialog, context)
     }
 
-    private fun showCustomBundleDialog(context: Context) {
-        val colors = getM3Colors()
-        val filesDir = File(context.filesDir, "pyoncord")
-        val configFile = File(filesDir, "loader_config.json")
-        var currentUrl: String? = null
-        var isEnabled = false
-
-        if (configFile.exists()) {
-            try {
-                val json = JSONObject(configFile.readText())
-                val custom = json.optJSONObject("customLoadUrl")
-                if (custom != null) {
-                    isEnabled = custom.optBoolean("enabled", false)
-                    currentUrl = custom.optString("url", "")
-                } else {
-                    isEnabled = false
-                    currentUrl = ""
-                }
-            } catch (_: Exception) {
-            }
-        }
-
-        val container = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(
-                dpToPx(context, 24),
-                dpToPx(context, 24),
-                dpToPx(context, 24),
-                dpToPx(context, 24)
-            )
-            background = createM3Background(context, colors.surface, 24f)
-        }
-
-        val titleView = TextView(context).apply {
-            text = "Custom Bundle URL"
-            textSize = 18f
-            setTextColor(colors.onSurface)
-            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
-            setPadding(0, 0, 0, dpToPx(context, 16))
-        }
-        container.addView(titleView)
-
-        val toggleContainer = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            val params = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                setMargins(0, 0, 0, dpToPx(context, 16))
-            }
-            layoutParams = params
-        }
-
-        val toggleLabel = TextView(context).apply {
-            text = "Enable Custom URL"
-            textSize = 14f
-            setTextColor(colors.onSurface)
-            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
-            layoutParams = LinearLayout.LayoutParams(
-                0,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                1f
-            )
-        }
-
-        // switch container
-        val trackPadding = dpToPx(context, 4)
-        val switchTrackWidth = dpToPx(context, 52)
-        val switchTrackHeight = dpToPx(context, 32)
-        val trackCornerRadius = switchTrackHeight / 2f
-
-        val switchContainer = FrameLayout(context).apply {
-            background = createM3Background(context, colors.surfaceVariant, trackCornerRadius)
-            layoutParams = LinearLayout.LayoutParams(
-                switchTrackWidth,
-                switchTrackHeight
-            )
-            tag = isEnabled
-            isClickable = true
-        }
-
-        // create the thumb with proper sizing
-        val thumbSize = switchTrackHeight - (trackPadding * 2)
-        val thumbCornerRadius = thumbSize / 2f
-
-        val switchThumb = View(context).apply {
-            background = createM3Background(
-                context,
-                if (isEnabled) colors.onPrimary else colors.onSurfaceVariant,
-                thumbCornerRadius
-            )
-            val params = FrameLayout.LayoutParams(thumbSize, thumbSize)
-
-            val thumbLeft = if (isEnabled) {
-                switchTrackWidth - thumbSize - trackPadding
-            } else {
-                trackPadding
-            }
-
-            params.leftMargin = thumbLeft
-            params.topMargin = trackPadding
-
-            layoutParams = params
-        }
-
-        if (isEnabled) {
-            switchContainer.background = createM3Background(context, colors.primary, trackCornerRadius)
-        }
-
-        switchContainer.addView(switchThumb)
-
-        toggleContainer.addView(toggleLabel)
-        toggleContainer.addView(switchContainer)
-        container.addView(toggleContainer)
-
-        val urlInput = EditText(context).apply {
-            hint = "http://localhost:4040/bundle.js"
-            setTextColor(colors.onSurface)
-            setHintTextColor(colors.onSurfaceVariant)
-            background = createM3Background(context, colors.surfaceVariant, 12f)
-            inputType = android.text.InputType.TYPE_TEXT_VARIATION_URI
-            setText(currentUrl ?: "")
-            textSize = 14f
-            setPadding(
-                dpToPx(context, 16),
-                dpToPx(context, 12),
-                dpToPx(context, 16),
-                dpToPx(context, 12)
-            )
-            this.isEnabled = isEnabled
-            alpha = if (isEnabled) 1f else 0.5f
-            val params = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                setMargins(0, 0, 0, dpToPx(context, 24))
-            }
-            layoutParams = params
-        }
-        container.addView(urlInput)
-
-        switchContainer.setOnClickListener {
-            val currentState = switchContainer.tag as Boolean
-            val newState = !currentState
-            switchContainer.tag = newState
-
-            val thumbParams = switchThumb.layoutParams as FrameLayout.LayoutParams
-            val targetLeftMargin = if (newState) {
-                switchTrackWidth - thumbSize - trackPadding
-            } else {
-                trackPadding
-            }
-
-            // Animate the thumb movement
-            val animator = ValueAnimator.ofInt(thumbParams.leftMargin, targetLeftMargin).apply {
-                duration = 200
-                interpolator = DecelerateInterpolator()
-                addUpdateListener { valueAnimator ->
-                    val animatedValue = valueAnimator.animatedValue as Int
-                    thumbParams.leftMargin = animatedValue
-                    switchThumb.layoutParams = thumbParams
-                }
-            }
-            animator.start()
-
-            // animate track color change
-            val trackAnimator = ValueAnimator.ofObject(
-                ArgbEvaluator(),
-                if (currentState) colors.primary else colors.surfaceVariant,
-                if (newState) colors.primary else colors.surfaceVariant
-            ).apply {
-                duration = 200
-                addUpdateListener { animator ->
-                    val color = animator.animatedValue as Int
-                    switchContainer.background = createM3Background(context, color, trackCornerRadius)
-                }
-            }
-            trackAnimator.start()
-
-            // animate thumb color change
-            val thumbAnimator = ValueAnimator.ofObject(
-                ArgbEvaluator(),
-                if (currentState) colors.onPrimary else colors.onSurfaceVariant,
-                if (newState) colors.onPrimary else colors.onSurfaceVariant
-            ).apply {
-                duration = 200
-                addUpdateListener { animator ->
-                    val color = animator.animatedValue as Int
-                    switchThumb.background = createM3Background(context, color, thumbCornerRadius)
-                }
-            }
-            thumbAnimator.start()
-
-            urlInput.animate()
-                .alpha(if (newState) 1f else 0.5f)
-                .setDuration(200)
-                .withEndAction {
-                    urlInput.isEnabled = newState
-                }
-                .start()
-        }
-
-        val buttonContainer = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.END
-        }
-
-        val cancelButton = TextView(context).apply {
-            text = "Cancel"
-            setTextColor(colors.primary)
-            textSize = 14f
-            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
-            setPadding(
-                dpToPx(context, 20),
-                dpToPx(context, 12),
-                dpToPx(context, 20),
-                dpToPx(context, 12)
-            )
-            isClickable = true
-        }
-
-        val saveButton = TextView(context).apply {
-            text = "Save"
-            setTextColor(colors.primary)
-            textSize = 14f
-            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
-            setPadding(
-                dpToPx(context, 20),
-                dpToPx(context, 12),
-                dpToPx(context, 20),
-                dpToPx(context, 12)
-            )
-            isClickable = true
-        }
-
-        val dialog = AlertDialog.Builder(context)
-            .setView(container)
-            .create()
-
-        cancelButton.setOnClickListener { dialog.dismiss() }
-        saveButton.setOnClickListener {
-            try {
-                val url = urlInput.text?.toString()?.trim() ?: ""
-                val enabled = switchContainer.tag as Boolean
-
-                if (enabled && url.isNotEmpty()) {
-                    setCustomBundleURL(context, url, true)
-                    dialog.dismiss()
-                } else if (!enabled) {
-                    setCustomBundleURL(context, url.ifEmpty { "http://localhost:4040/bundle.js" }, false)
-                    dialog.dismiss()
-                } else {
-                    Toast.makeText(context, "Please enter a valid URL", Toast.LENGTH_SHORT).show()
-                }
-            } catch (e: Exception) {
-                val err = e.message ?: "unknown error"
-                Toast.makeText(context, "Failed to set custom bundle: $err", Toast.LENGTH_LONG).show()
-            }
-        }
-
-        buttonContainer.addView(cancelButton)
-        buttonContainer.addView(saveButton)
-        container.addView(buttonContainer)
-
-        dialog.window?.setBackgroundDrawable(
-            createM3Background(context, Color.TRANSPARENT, 24f)
-        )
-
-        constrainContainerWidth(context, container)
-        dialog.show()
-        setDialogWindowWidth(dialog, context)
-    }
-
-    private fun setCustomBundleURL(context: Context, url: String, enabled: Boolean) {
-        try {
-            val filesDir = File(context.dataDir, Constants.FILES_DIR)
-            filesDir.mkdirs()
-            val configFile = File(filesDir, "loader.json")
-
-            val cfg = gg.celeste.xposed.modules.LoaderConfig(
-                gg.celeste.xposed.modules.CustomLoadUrl(enabled, url)
-            )
-
-            val jsonText = gg.celeste.xposed.Utils.JSON.encodeToString(cfg)
-            configFile.writeText(jsonText)
-
-            // remove cached bundle so UpdaterModule will fetch the custom one
-            val cacheBundle = File(context.dataDir, "${Constants.CACHE_DIR}/${Constants.MAIN_SCRIPT_FILE}")
-            if (enabled) {
-                if (cacheBundle.exists()) cacheBundle.delete()
-                Toast.makeText(context, "Custom bundle enabled", Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(context, "Custom bundle disabled", Toast.LENGTH_SHORT).show()
-            }
-
-            reloadApp()
-        } catch (e: Exception) {
-            Log.e("Error setting custom bundle URL: ${e.message}")
-            showError(context, "Failed to save configuration", e.message)
-        }
-    }
-
     private fun isSafeModeEnabled(context: Context): Boolean {
         return try {
             val settingsFile = File(context.filesDir, "vd_mmkv/VENDETTA_SETTINGS")
@@ -841,32 +521,9 @@ object LogBoxModule : Module() {
         }
     }
 
-    private fun refetchBundle(context: Context) {
-        try {
-            val pyoncordDir = getPyoncordDirectory(context)
-            val bundleFile = File(pyoncordDir, "bundle.js")
-            val backupFile = File(pyoncordDir, "bundle.js.backup")
-
-            if (bundleFile.exists()) {
-                backupFile.delete()
-                bundleFile.renameTo(backupFile)
-                Log.e("Bundle moved to backup")
-            }
-
-            reloadApp()
-
-        } catch (e: Exception) {
-            Log.e("Error refetching bundle: ${e.message}")
-            showError(context, "Failed to refetch bundle", e.message)
-        }
-    }
-
-    private fun getPyoncordDirectory(context: Context): File {
-        val dir = File(context.filesDir, "pyoncord")
-        if (!dir.exists()) {
-            dir.mkdirs()
-        }
-        return dir
+    private fun refetchBundle() {
+        UpdaterModule.script.forget()
+        reloadApp()
     }
 
     private fun constrainContainerWidth(context: Context, container: LinearLayout) {

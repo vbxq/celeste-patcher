@@ -19,11 +19,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import gg.celeste.manager.R
-import gg.celeste.manager.network.dto.Release
 
 @Composable
 fun UpdateDialog(
-    release: Release,
+    version: String,
     isUpdating: Boolean,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit
@@ -63,7 +62,7 @@ fun UpdateDialog(
         },
         text = {
             Text(
-                text = stringResource(R.string.update_description, release.versionName),
+                text = stringResource(R.string.update_description, version),
                 textAlign = TextAlign.Center
             )
         },

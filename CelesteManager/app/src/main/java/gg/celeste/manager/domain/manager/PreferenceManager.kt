@@ -26,8 +26,6 @@ class PreferenceManager(context: Context) :
     fun targetVersion(installed: DiscordVersion?) =
         DiscordVersion.fromVersionCode(discordVersion) ?: maxOf(DiscordVersion.BASE, installed ?: DiscordVersion.BASE)
 
-    var moduleVersion by stringPreference("module_version", "")
-
     var patchIcon by booleanPreference("patch_icon", true)
 
     var debuggable by booleanPreference("debuggable", false)

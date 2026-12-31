@@ -23,7 +23,7 @@ class AddCelesteStep(
     override val nameRes = R.string.step_add_vd
 
     override suspend fun run(runner: StepRunner) {
-        val celeste = runner.getCompletedStep<DownloadCelesteStep>().workingCopy
+        val celeste = runner.getCompletedStep<DownloadCelesteStep>().also { it.checkCopy() }.workingCopy
 
         runner.logger.i("Adding CelesteXposed module with LSPatch")
         val files = signedDir.listFiles()
