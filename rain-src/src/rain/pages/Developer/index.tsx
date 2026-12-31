@@ -1,52 +1,20 @@
 import { findAssetId } from "@api/assets";
-import { connectToDebugger, disconnectFromDebugger, hotReloadTheme, isConnectedToDebugger } from "@api/debug";
+import { hotReloadTheme } from "@api/debug";
 import { useSettings } from "@api/settings";
 import { ErrorBoundary } from "@api/ui/components";
-import { semanticColors } from "@api/ui/components/color";
-import { createStyles, TextStyleSheet } from "@api/ui/styles";
 import { Strings } from "@i18n";
 import { NavigationNative } from "@metro/common";
-import { LegacyFormText, Stack, TableRow, TableRowGroup, TableSwitchRow, TextInput } from "@metro/common/components";
+import { Stack, TableRow, TableRowGroup, TableSwitchRow, TextInput } from "@metro/common/components";
 import { findByProps } from "@metro/wrappers";
-import { useEffect, useState } from "react";
 import { ScrollView } from "react-native";
 
 import AssetBrowser from "./AssetBrowser";
-
-const useStyles = createStyles({
-    leadingText: {
-        ...TextStyleSheet["heading-md/semibold"],
-        color: semanticColors.TEXT_MUTED,
-        marginRight: -4
-    },
-});
 
 // todo: reimplement react devtools
 export default function Developer() {
     const settings = useSettings();
 
-    const [isDebuggerConnected, setIsDebuggerConnected] = useState(isConnectedToDebugger());
-
-    const styles = useStyles();
     const navigation = NavigationNative.useNavigation();
-
-    useEffect(() => {
-        const interval = setInterval(() => {
-            const connected = isConnectedToDebugger();
-            if (connected !== isDebuggerConnected) setIsDebuggerConnected(connected);
-        }, 1000);
-        return () => clearInterval(interval);
-    }, [isDebuggerConnected]);
-
-    const handleDebuggerConnect = () => {
-        if (isDebuggerConnected) {
-            disconnectFromDebugger();
-            setIsDebuggerConnected(false);
-        } else {
-            connectToDebugger(settings.debuggerUrl);
-            setTimeout(() => setIsDebuggerConnected(isConnectedToDebugger()), 100);
-        }
-    };
 
     const showSimpleActionSheet = findByProps("showSimpleActionSheet")?.showSimpleActionSheet;
     const hideActionSheet = findByProps("openLazy", "hideActionSheet")?.hideActionSheet;
@@ -56,29 +24,6 @@ export default function Developer() {
             <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 38 }}>
                 <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
 
-                    <TableRowGroup title={Strings.DEBUGGER_URL}>
-                        <TextInput
-                            placeholder="127.0.0.1:9090"
-                            size="md"
-                            leadingIcon={() => <LegacyFormText style={styles.leadingText}>ws://</LegacyFormText>}
-                            defaultValue={settings.debuggerUrl}
-                            onChange={(v: string) => settings.updateSettings({ debuggerUrl: v })}
-                        />
-                        <Stack style={{ marginTop: 4, borderTopLeftRadius: 16, borderTopRightRadius: 16, overflow: "hidden" }}>
-                            <TableSwitchRow
-                                label={Strings.AUTO_DEBUGGER}
-                                subLabel={isDebuggerConnected ? Strings.CONNECTED : undefined}
-                                icon={<TableRow.Icon source={findAssetId("copy")} />}
-                                value={settings.autoDebugger}
-                                onValueChange={(v: boolean) => settings.updateSettings({ autoDebugger: v })}
-                            />
-                        </Stack>
-                        <TableRow
-                            label={isDebuggerConnected ? Strings.DISCONNECT_FROM_DEBUGGER : Strings.CONNECT_TO_DEBUG_WEBSOCKET}
-                            icon={<TableRow.Icon source={findAssetId(isDebuggerConnected ? "ic_message_delete" : "copy")} />}
-                            onPress={handleDebuggerConnect}
-                        />
-                    </TableRowGroup>
                     <TableRowGroup title={Strings.HOT_RELOAD_THEME}>
                         <TextInput
                             defaultValue={settings.hotReloadThemeUrl}

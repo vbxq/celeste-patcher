@@ -6,6 +6,7 @@ class Constants {
 
         const val FILES_DIR = "files/pyoncord"
         const val SCRIPT_DIR = "files/pyoncord/script"
+        const val SCRIPT_KEY = "files/pyoncord/script.key"
 
 
         const val LOG_TAG = "Celeste"

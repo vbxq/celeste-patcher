@@ -8,7 +8,6 @@ import gg.celeste.xposed.Constants
 import gg.celeste.xposed.HookStateHolder
 import gg.celeste.xposed.Module
 import gg.celeste.xposed.Utils.Log
-import gg.celeste.xposed.modules.HookScriptLoaderModule.PRELOADS_DIR
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
@@ -19,19 +18,16 @@ import java.lang.reflect.Method
 /**
  * Hooks React Native's script loading methods to load custom scripts and bundles.
  *
- * Preload scripts should be placed in the [PRELOADS_DIR] directory inside the module's files directory.
- *
  * The main script is the one [UpdaterModule.script] keeps, looked at again before each run.
  */
 object HookScriptLoaderModule : Module() {
-    private lateinit var preloadsDir: File
+    private lateinit var folder: File
 
     // Directory to read loader config from when checking disable flag
     private var moduleFilesDir: File? = null
 
     private var installedAt = 0L
 
-    const val PRELOADS_DIR = "preloads"
     private const val SCREEN_WAIT_MS = 4000L
     private const val NEWER_SCRIPT_WAIT_MS = 20_000L
 
@@ -59,9 +55,7 @@ object HookScriptLoaderModule : Module() {
     )
 
     override fun onLoad(packageParam: XC_LoadPackage.LoadPackageParam) = with(packageParam) {
-        val filesDir = File(appInfo.dataDir, Constants.FILES_DIR).apply { asDir() }
-
-        preloadsDir = File(filesDir, PRELOADS_DIR).apply { asDir() }
+        folder = File(appInfo.dataDir, Constants.FILES_DIR).apply { asDir() }
 
         val targets = listOf(
             "com.facebook.react.runtime.ReactInstance\$loadJSBundle$1",
@@ -141,7 +135,7 @@ object HookScriptLoaderModule : Module() {
 
             // a script from before this installation was written for the app that stood here then
             // it is waited for once: a slow network or a clock that was wrong does not hold every start
-            val waited = File(preloadsDir.parentFile, "waited.txt")
+            val waited = File(folder, "waited.txt")
             val former = kept != null && kept.lastModified() < installedAt && !(waited.exists() && waited.readText() == "$installedAt")
             if (kept == null || former) {
                 val reason = if (former) "Main script is older than this installation" else "Main script does not exist"
@@ -169,7 +163,7 @@ object HookScriptLoaderModule : Module() {
 
         try {
             globalsScript?.let { script ->
-                val file = File(preloadsDir.parentFile, "rv_globals.js")
+                val file = File(folder, "rv_globals.js")
                 file.writeText(script())
                 try {
                     runScriptFile(file)
@@ -177,8 +171,6 @@ object HookScriptLoaderModule : Module() {
                     file.delete()
                 }
             }
-
-            preloadsDir.walk().filter { it.isFile }.forEach(runScriptFile)
 
             val injectionDisabled = try {
                 UpdaterModule.isInjectionDisabled()

@@ -17,11 +17,10 @@ android {
         versionName = "1.7.2"
 
         buildConfigField("String[]", "KEYS", releaseKeys())
-        buildConfigField("long", "SCRIPT", "${scriptNumber()}L")
         for ((name, words) in linkWords()) buildConfigField("String[]", name, words)
     }
 
-    sourceSets.named("main") { java.srcDirs(rootProject.file("../links/kotlin"), rootProject.file("../signed/kotlin")) }
+    sourceSets.named("main") { java.srcDirs(rootProject.file("../links/kotlin"), rootProject.file("../signed/kotlin")); assets.srcDir(scriptFolder()) }
 
     signingConfigs {
         create("release") {
@@ -77,6 +76,9 @@ fun linkWords(): Map<String, String> {
 fun releaseKeys(): String =
     (System.getenv("CELESTE_TRIAL_KEYS")?.let(::File) ?: rootProject.file("../signed/keys.txt")).readLines().filter { it.isNotBlank() }.joinToString(",", "{", "}") { "\"$it\"" }
 
-// the script that goes out with this module: an older one is not taken
-fun scriptNumber(): Int =
-    Regex("""celeste-script:(\d+)""").find(rootProject.file("../rain-src/src/celesteUpdate.tsx").readText())!!.groupValues[1].toInt()
+// celeste.js and its own signed list, as signed/release.py script writes them; a trial has them beside its keys
+fun scriptFolder(): File {
+    val folder = System.getenv("CELESTE_TRIAL_KEYS")?.let { File(it).parentFile } ?: rootProject.file("../signed/out")
+    for (name in listOf("celeste.js", "celeste.json", "celeste.json.sig")) check(folder.resolve("assets/script/$name").exists()) { "$folder has no signed script: signed/release.py script" }
+    return folder.resolve("assets")
+}

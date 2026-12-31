@@ -1,18 +1,17 @@
 package gg.celeste.manager
 
+import gg.celeste.signed.Believed
 import gg.celeste.signed.Ed25519
 import gg.celeste.signed.Kept
 import gg.celeste.signed.SignedList
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.long
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -33,29 +32,40 @@ class SignedListTest {
 
     private fun JsonElement?.text() = this!!.jsonPrimitive.content
     private fun bytes(hex: String) = hex.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
-    private fun kept(name: String) = Kept(File(folder.root, name), file, product, keys)
+    private fun kept(name: String) = Kept(File(folder.root, name), file, listOf(product), keys)
+    private fun believed(name: String) = Believed(File(folder.root, "$name.key"), product, keys)
     private fun case(name: String) = cases.single { it["name"].text() == name }
     private fun JsonObject.opened() = SignedList.open(this["list"].text().toByteArray(), this["signature"].text(), product, this@SignedListTest.keys)
 
-    /** a phone that holds nothing, or a release above or below, is offered this one */
-    private fun taken(case: JsonObject, kept: Kept): Boolean = runCatching {
-        val list = case.opened()
-        val body = case["body"].text().toByteArray()
-        val before = case["held"]
-        if (before != null && before !is JsonNull) {
-            val (number, rank) = before.jsonObject["number"]!!.jsonPrimitive.long to before.jsonObject["rank"]!!.jsonPrimitive.long
-            if (list.rank < rank || list.rank.toLong() == rank && list.file(file).number <= number) return false
-        }
-        kept.keep(kept.offer(list, null)!!, body, null)
+    /** what the module does with a release: believed, above what is kept, whole */
+    private fun take(release: JsonObject, kept: Kept, believed: Believed): Boolean = runCatching {
+        val held = kept.now()
+        kept.keep(kept.offer(believed.open(release["list"].text().toByteArray(), release["signature"].text()), held)!!, release["body"].text().toByteArray(), held)
     }.isSuccess
 
     @Test
     fun everyCaseIsJudgedAsItSays() {
         for ((n, case) in cases.withIndex()) {
-            val kept = kept("$n")
-            assertEquals(case["name"].text(), case["take"]!!.jsonPrimitive.boolean, taken(case, kept))
-            assertEquals("${case["name"].text()}: what is kept", case["take"]!!.jsonPrimitive.boolean, kept.now() != null)
+            val (name, kept, believed) = Triple(case["name"].text(), kept("$n"), believed("$n"))
+            val before = case["held"] as? JsonObject
+            if (before != null) assertEquals("$name: before", true, take(before, kept, believed))
+            val was = kept.now()?.list?.version
+            val taken = case["take"]!!.jsonPrimitive.boolean
+            assertEquals(name, taken, take(case, kept, believed))
+            assertEquals("$name: what is kept", if (taken) case.opened().version else was, kept.now()?.list?.version)
         }
+    }
+
+    @Test
+    fun theHighestKeySeenIsNotForgottenWithTheScript() {
+        val (kept, believed) = kept("seen") to believed("seen")
+        assertEquals(true, take(case("signed by the spare key"), kept, believed))
+        kept.forget()
+        assertNull(kept.now())
+        assertEquals("the first key after a refetch", false, take(case("ten is more than nine"), kept, believed("seen")))
+        assertEquals("the spare one", true, take(case("signed by the spare key"), kept, believed("seen")))
+        // a later application, where the first key is retired and the spare one has its place
+        assertEquals(0, Believed(File(folder.root, "seen.key"), product, listOf(keys[1], "11".repeat(32))).rank())
     }
 
     @Test
@@ -74,7 +84,6 @@ class SignedListTest {
         val body = case("the first one")["body"].text().toByteArray()
         kept.keep(kept.offer(first, null)!!, body, null)
         assertNull("the same again", kept.offer(first, kept.now()))
-        assertNull("under the floor", kept.offer(first, null, floor = 13))
         val spare = case("signed by the spare key").opened()
         kept.keep(kept.offer(spare, kept.now())!!, body, kept.now())
         assertNull("the first key after the spare one", kept.offer(first, kept.now()))

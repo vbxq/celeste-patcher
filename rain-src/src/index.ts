@@ -1,7 +1,7 @@
 import { initFetchI18nStrings } from "@i18n";
 import { initEagerPlugins, initPlugins } from "@plugins/index";
 
-import { initDebugger, patchLogHook } from "./api/debug";
+import { initThemeReload, patchLogHook } from "./api/debug";
 import { injectFluxInterceptor } from "./api/flux";
 import { patchJsx } from "./api/react/jsx";
 import * as lib from "./lib";
@@ -36,7 +36,7 @@ export default async () => {
 
     window.rain = lib;
 
-    initDebugger();
+    initThemeReload();
 
     tellOldApp();
 };

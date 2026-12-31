@@ -12,6 +12,8 @@ cd "$ROOT/rain-src"
 bun install
 bun run build
 cp "$ROOT/rain-src/dist/rain.js" "$RELEASE/celeste.js"
+# the module carries it, signed: a phone without network has one at its first start
+python3 "$ROOT/signed/release.py" script "$RELEASE/celeste.js" "$ROOT/signed/out/assets/script"
 
 cd "$ROOT/CelesteXposed"
 chmod +x gradlew

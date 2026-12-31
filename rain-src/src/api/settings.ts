@@ -4,12 +4,8 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import { createFileStorage } from "./storage";
 
 export interface Settings {
-  debuggerUrl: string;
-  devToolsUrl: string;
   hotReloadThemeUrl: string;
   developerSettings: boolean;
-  autoDebugger: boolean;
-  autoDevTools: boolean;
   hotReloadTheme: boolean;
   safeMode?: boolean;
   settingsPosition: string;
@@ -35,12 +31,8 @@ interface SettingsStore extends Settings {
 export const useSettings = create<SettingsStore>()(
     persist(
         set => ({
-            debuggerUrl: "",
-            devToolsUrl: "",
             hotReloadThemeUrl: "",
             developerSettings: false,
-            autoDebugger: false,
-            autoDevTools: false,
             hotReloadTheme: false,
             safeMode: false,
             settingsPosition: "TOP",

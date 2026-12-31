@@ -4,9 +4,12 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
 import android.widget.Toast
+import de.robv.android.xposed.IXposedHookZygoteInit
 import de.robv.android.xposed.callbacks.XC_LoadPackage
 import dev.rushii.libunbound.LibUnbound
+import gg.celeste.signed.Believed
 import gg.celeste.signed.Kept
+import gg.celeste.signed.SignedList
 import gg.celeste.signed.bytes
 import gg.celeste.signed.newestList
 import gg.celeste.signed.opened
@@ -26,6 +29,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import java.io.File
 import java.lang.ref.WeakReference
+import java.util.zip.ZipFile
 
 @Serializable
 data class LoaderConfig(val disableInjection: Boolean = false)
@@ -41,6 +45,8 @@ object UpdaterModule : Module() {
     /** celeste.js as a release of ours gave it, signed */
     lateinit var script: Kept
         private set
+    private lateinit var believed: Believed
+    private lateinit var modulePath: String
 
     private const val TIMEOUT_STRICT = 15000L
 
@@ -51,12 +57,22 @@ object UpdaterModule : Module() {
     private const val SCRIPT = "celeste.js"
     private const val PRODUCT = "android"
 
+    // the one that went out with this module has a list of its own, the release's can not be inside a file it names
+    private const val INSIDE = "android-script"
+
+    override fun onInit(startupParam: IXposedHookZygoteInit.StartupParam) {
+        modulePath = startupParam.modulePath
+    }
+
     override fun onLoad(packageParam: XC_LoadPackage.LoadPackageParam) = with(packageParam) {
         val filesDir = File(appInfo.dataDir, Constants.FILES_DIR).apply { mkdirs() }
 
-        script = Kept(File(appInfo.dataDir, Constants.SCRIPT_DIR), SCRIPT, PRODUCT, BuildConfig.KEYS.toList())
-        // what 1.7.1 and before kept there has no signature and never runs again
-        File(appInfo.dataDir, "cache/pyoncord").deleteRecursively()
+        val keys = BuildConfig.KEYS.toList()
+        script = Kept(File(appInfo.dataDir, Constants.SCRIPT_DIR), SCRIPT, listOf(PRODUCT, INSIDE), keys)
+        believed = Believed(File(appInfo.dataDir, Constants.SCRIPT_KEY), PRODUCT, keys)
+        // what 1.7.1 and before ran from there has no signature and never runs again
+        for (folder in listOf("cache/pyoncord", "files/pyoncord/preloads")) File(appInfo.dataDir, folder).deleteRecursively()
+        keepTheOneInside(keys)
 
         val configFile = File(filesDir, CONFIG_FILE)
         config = runCatching {
@@ -67,6 +83,18 @@ object UpdaterModule : Module() {
             script.forget()
             null
         }
+    }
+
+    private fun keepTheOneInside(keys: List<String>) = try {
+        ZipFile(modulePath).use { zip ->
+            fun inside(name: String) = zip.getInputStream(zip.getEntry("assets/script/$name")).use { it.readBytes() }
+            val held = script.now()
+            val offer = script.offer(SignedList.open(inside(SignedList.LIST), String(inside(SignedList.SIGNATURE)), INSIDE, keys), held)
+            // older than the installation: a newer one is waited for once, as after every installation
+            if (offer != null) script.keep(offer, inside(SCRIPT), held).setLastModified(0)
+        }
+    } catch (e: Exception) {
+        Log.e("The script of this module is not used", e)
     }
 
     fun downloadScript(activity: Activity? = null, showUpdateDialog: Boolean = true): Job = scope.launch {
@@ -87,8 +115,8 @@ object UpdaterModule : Module() {
                     held.file.setLastModified(System.currentTimeMillis())
                     return@use Log.i("Script ${held.entry.number} is the newest")
                 }
-                val release = client.opened(list, PRODUCT, BuildConfig.KEYS.toList())
-                val offer = script.offer(release, held, BuildConfig.SCRIPT)
+                val release = client.opened(list, believed)
+                val offer = script.offer(release, held)
                 if (offer == null) {
                     held?.file?.setLastModified(System.currentTimeMillis())
                     return@use Log.i("Release ${release.version} has no newer script than ${held?.entry?.number}")

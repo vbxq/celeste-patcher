@@ -57,7 +57,9 @@ class SignedList private constructor(val version: String, val rank: Int, private
         private val VERSION = Regex("""\d{1,9}\.\d{1,9}\.\d{1,9}""")
         private val HEX = Regex("[0-9a-f]{128}")
 
-        fun open(list: ByteArray, signature: String, product: String, keys: List<String>): SignedList {
+        fun open(list: ByteArray, signature: String, product: String, keys: List<String>) = open(list, signature, listOf(product), keys)
+
+        fun open(list: ByteArray, signature: String, products: List<String>, keys: List<String>): SignedList {
             val sign = signature.trim()
             if (!HEX.matches(sign)) throw NotOurs("the list has no signature")
             val rank = keys.indexOfFirst { Ed25519.signed(bytes(it), list, bytes(sign)) }
@@ -65,7 +67,7 @@ class SignedList private constructor(val version: String, val rank: Int, private
             return try {
                 val root = Json.parseToJsonElement(String(list, Charsets.UTF_8)).jsonObject
                 fun JsonElement?.text() = this!!.jsonPrimitive.content
-                if (root["product"].text() != product) throw NotOurs("the list is for ${root["product"].text()}")
+                if (root["product"].text() !in products) throw NotOurs("the list is for ${root["product"].text()}")
                 val version = root["version"].text()
                 if (!VERSION.matches(version)) throw NotOurs("the list has no version")
                 SignedList(version, rank, root["files"]!!.jsonArray.map { it.jsonObject }.map {
@@ -78,11 +80,11 @@ class SignedList private constructor(val version: String, val rank: Int, private
             }
         }
 
-        fun read(from: File, product: String, keys: List<String>): SignedList {
+        fun read(from: File, products: List<String>, keys: List<String>): SignedList {
             val all = from.readBytes()
             val end = all.indexOf('\n'.code.toByte())
             if (end < 0) throw NotOurs("${from.name} is cut")
-            return open(all.copyOfRange(end + 1, all.size), String(all, 0, end), product, keys)
+            return open(all.copyOfRange(end + 1, all.size), String(all, 0, end), products, keys)
         }
 
         fun replace(file: File, body: ByteArray) {
@@ -99,10 +101,26 @@ class SignedList private constructor(val version: String, val rank: Int, private
 }
 
 /**
+ * The highest key that has signed a list this copy believed, in a [file] of its own: nothing that forgets a script or a release forgets it.
+ * The key itself is written, not its place, which moves when a key is retired.
+ */
+class Believed(private val file: File, private val product: String, private val keys: List<String>) {
+    fun rank() = if (file.exists()) keys.indexOf(file.readText().trim()).coerceAtLeast(0) else 0
+
+    fun open(list: ByteArray, signature: String): SignedList {
+        val opened = SignedList.open(list, signature, product, keys)
+        val seen = rank()
+        if (opened.rank < seen) throw NotOurs("the list is signed by a key that is not used any more")
+        if (opened.rank > seen) SignedList.replace(file, keys[opened.rank].toByteArray())
+        return opened
+    }
+}
+
+/**
  * One file of a release, kept in [folder] with the signed list it came with. The list names the file by its sum and is replaced in one
  * gesture: whatever stops the writing, what was kept before is still whole. Every reading looks at the signature and the sum again.
  */
-class Kept(private val folder: File, private val name: String, private val product: String, private val keys: List<String>) {
+class Kept(private val folder: File, private val name: String, private val products: List<String>, private val keys: List<String>) {
     class Held(val file: File, val list: SignedList, val entry: SignedList.Entry)
 
     private val words = File(folder, "$name.signed")
@@ -111,17 +129,17 @@ class Kept(private val folder: File, private val name: String, private val produ
 
     /** null: nothing is kept that may be used, [fault] is told why when something was there */
     fun now(fault: (Throwable) -> Unit = {}): Held? = try {
-        if (words.exists()) held(SignedList.read(words, product, keys)).also { it.entry.check(it.file) } else null
+        if (words.exists()) held(SignedList.read(words, products, keys)).also { it.entry.check(it.file) } else null
     } catch (e: Exception) {
         fault(e)
         null
     }
 
-    /** what a list offers, null when it is not above what is [held], nor above the [floor] this program goes out with */
-    fun offer(list: SignedList, held: Held?, floor: Long = 0): Held? {
+    /** what a list offers, null when it is not above what is [held] */
+    fun offer(list: SignedList, held: Held?): Held? {
         val offer = held(list)
         val above = held == null || list.rank > held.list.rank || list.rank == held.list.rank && offer.entry.number > held.entry.number
-        return offer.takeIf { above && it.entry.number >= floor }
+        return offer.takeIf { above }
     }
 
     /** the file is looked at before anything of it is in its place; the one of [held] stays until the next, it may be running */

@@ -1,10 +1,8 @@
-import { showToast } from "@api/ui/toasts";
 import { logger } from "@lib/utils/logger";
 import { useThemes } from "@plugins/_core/painter/themes";
 import { version } from "rain-build-info";
 import { Platform, type PlatformConstants } from "react-native";
 
-import { findAssetId } from "./assets";
 import { getLoaderName, getLoaderVersion } from "./native/loader";
 import { NativeClientInfoModule, NativeDeviceModule } from "./native/modules";
 import { after } from "./patcher";
@@ -28,231 +26,13 @@ export interface RNConstants extends PlatformConstants {
     systemName: string;
 }
 
-let socket: WebSocket | undefined;
-let originalConsoleLog: any;
-let originalConsoleError: any;
-let originalConsoleWarn: any;
-let originalLoggerLog: any;
-let originalLoggerError: any;
-let originalLoggerWarn: any;
-
-const VERSION = 1;
-
-enum MessageType {
-    Hello = "hello",
-    Hi = "hi",
-    Log = "log",
-    Run = "run",
-}
-
-enum LogLevel {
-    Debug = "debug",
-    Default = "default",
-    Warn = "warn",
-    Error = "error",
-}
-
-interface LogMessage {
-    type: MessageType.Log;
-    data: {
-        level: LogLevel;
-        message: any[];
-    };
-}
-
-interface HelloMessage {
-    type: MessageType.Hello;
-    data: {
-        version: number;
-    };
-}
-
-interface RunMessage {
-    type: MessageType.Run;
-    data: {
-        code: string;
-    };
-}
-
-function serializeMessage(msg: any): string {
-    return JSON.stringify(msg);
-}
-
-function sendLog(level: LogLevel, ...args: any[]) {
-    if (socket?.readyState === WebSocket.OPEN) {
-        const message: LogMessage = {
-            type: MessageType.Log,
-            data: {
-                level,
-                message: args
-            }
-        };
-        socket.send(serializeMessage(message));
-    }
-}
-
-function patchConsoleAndLogger() {
-    originalConsoleLog = console.log;
-    console.log = function(...args: any[]) {
-        originalConsoleLog.apply(console, args);
-        sendLog(LogLevel.Default, ...args);
-    };
-
-    originalConsoleError = console.error;
-    console.error = function(...args: any[]) {
-        originalConsoleError.apply(console, args);
-        sendLog(LogLevel.Error, ...args);
-    };
-
-    originalConsoleWarn = console.warn;
-    console.warn = function(...args: any[]) {
-        originalConsoleWarn.apply(console, args);
-        sendLog(LogLevel.Warn, ...args);
-    };
-
-    if (logger) {
-        originalLoggerLog = logger.log;
-        logger.log = function(...args: any[]) {
-            originalLoggerLog.apply(logger, args);
-            sendLog(LogLevel.Default, ...args);
-        };
-
-        originalLoggerError = logger.error;
-        logger.error = function(...args: any[]) {
-            originalLoggerError.apply(logger, args);
-            sendLog(LogLevel.Error, ...args);
-        };
-
-        originalLoggerWarn = logger.warn;
-        logger.warn = function(...args: any[]) {
-            originalLoggerWarn.apply(logger, args);
-            sendLog(LogLevel.Warn, ...args);
-        };
-    }
-}
-
-function unpatchConsoleAndLogger() {
-    if (originalConsoleLog) {
-        console.log = originalConsoleLog;
-        originalConsoleLog = undefined;
-    }
-    if (originalConsoleError) {
-        console.error = originalConsoleError;
-        originalConsoleError = undefined;
-    }
-    if (originalConsoleWarn) {
-        console.warn = originalConsoleWarn;
-        originalConsoleWarn = undefined;
-    }
-
-    if (logger) {
-        if (originalLoggerLog) {
-            logger.log = originalLoggerLog;
-            originalLoggerLog = undefined;
-        }
-        if (originalLoggerError) {
-            logger.error = originalLoggerError;
-            originalLoggerError = undefined;
-        }
-        if (originalLoggerWarn) {
-            logger.warn = originalLoggerWarn;
-            originalLoggerWarn = undefined;
-        }
-    }
-}
-
-export function connectToDebugger(url: string) {
-    if (socket !== undefined && socket.readyState !== WebSocket.CLOSED) {
-        unpatchConsoleAndLogger();
-        socket.close();
-    }
-
-    if (!url) {
-        showToast("Invalid debugger URL!", findAssetId("Small"));
-        return;
-    }
-
-    try {
-        socket = new WebSocket(`ws://${url}`);
-
-        socket.addEventListener("open", () => {
-            showToast("Connected to debugger.", findAssetId("Check"));
-
-            const hello: HelloMessage = {
-                type: MessageType.Hello,
-                data: {
-                    version: VERSION
-                }
-            };
-            socket?.send(serializeMessage(hello));
-
-            patchConsoleAndLogger();
-        });
-
-        socket.addEventListener("message", (message: any) => {
-            try {
-                const data = JSON.parse(message.data);
-
-                if (data.type === MessageType.Run && data.data?.code) {
-                    try {
-                        (0, eval)(data.data.code);
-                    } catch (e) {
-                        console.error("Error executing remote code:", e);
-                    }
-                }
-            } catch (e) {
-                try {
-                    (0, eval)(message.data);
-                } catch (err) {
-                    console.error(err);
-                }
-            }
-        });
-
-        socket.addEventListener("close", () => {
-            showToast("Disconnected from debugger.", findAssetId("Small"));
-            unpatchConsoleAndLogger();
-        });
-
-        socket.addEventListener("error", (err: any) => {
-            console.log(`Debugger error: ${err.message}`);
-            showToast("An error occurred with the debugger connection!", findAssetId("Small"));
-            unpatchConsoleAndLogger();
-        });
-    } catch (e) {
-        logger.error("Failed to connect to debugger:", e);
-        showToast("Failed to connect to debugger!", findAssetId("Small"));
-    }
-}
-
-export function disconnectFromDebugger() {
-    if (socket) {
-        unpatchConsoleAndLogger();
-        socket.close();
-        socket = undefined;
-        showToast("Disconnected from debugger.", findAssetId("Check"));
-    }
-}
-
-export function isConnectedToDebugger(): boolean {
-    return socket?.readyState === WebSocket.OPEN;
-}
-
 /**
  * @internal
  */
 export function patchLogHook() {
-    const unpatch = after("nativeLoggingHook", globalThis, args => {
-        if (socket?.readyState === WebSocket.OPEN) {
-            sendLog(args[1] === "error" ? LogLevel.Error : args[1] === "warn" ? LogLevel.Warn : LogLevel.Default, args[0]);
-        }
+    return after("nativeLoggingHook", globalThis, args => {
         logger.log(args[0]);
     });
-
-    return () => {
-        socket && socket.close();
-        unpatch();
-    };
 }
 
 /** @internal */
@@ -333,16 +113,9 @@ export function hotReloadTheme() {
 /**
  * @internal
  */
-export function initDebugger() {
+export function initThemeReload() {
     const currentSettings = settings();
 
-    if (currentSettings.autoDebugger) {
-        try {
-            connectToDebugger(currentSettings.debuggerUrl);
-        } catch (e) {
-            logger.error("Failed to connect to Debugger during startup:", e);
-        }
-    }
     if (currentSettings.hotReloadTheme) {
         try {
             if (currentSettings.hotReloadThemeUrl) {

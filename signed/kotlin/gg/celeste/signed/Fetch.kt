@@ -16,5 +16,5 @@ suspend fun HttpClient.bytes(url: String, limit: Long): ByteArray = prepareGet(u
 
 suspend fun HttpClient.newestList(): ByteArray = bytes(SignedList.NEWEST + SignedList.LIST, SignedList.LONGEST)
 
-suspend fun HttpClient.opened(list: ByteArray, product: String, keys: List<String>): SignedList =
-    SignedList.open(list, String(bytes(SignedList.NEWEST + SignedList.SIGNATURE, SignedList.LONGEST)), product, keys)
+suspend fun HttpClient.opened(list: ByteArray, believed: Believed): SignedList =
+    believed.open(list, String(bytes(SignedList.NEWEST + SignedList.SIGNATURE, SignedList.LONGEST)))
