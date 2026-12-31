@@ -35,7 +35,7 @@ class SignedListTest {
     private fun bytes(hex: String) = hex.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
     private fun kept(name: String) = Kept(File(folder.root, name), file, product, keys)
     private fun case(name: String) = cases.single { it["name"].text() == name }
-    private fun JsonObject.opened() = SignedList.open(this["list"].text().toByteArray(), this["signature"].text(), product, keys)
+    private fun JsonObject.opened() = SignedList.open(this["list"].text().toByteArray(), this["signature"].text(), product, this@SignedListTest.keys)
 
     /** a phone that holds nothing, or a release above or below, is offered this one */
     private fun taken(case: JsonObject, kept: Kept): Boolean = runCatching {

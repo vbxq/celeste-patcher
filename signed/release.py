@@ -4,12 +4,14 @@ release.py keys                                      makes the two keys, once, a
 release.py sign PRODUCT VERSION FOLDER [spare]       writes celeste.json and celeste.json.sig in FOLDER
 release.py verify PRODUCT FOLDER                     reads FOLDER as an installed Celeste would
 release.py publish PRODUCT VERSION FOLDER [spare] [send]   everything above, then GitHub when the last word is send
+release.py get PRODUCT NAME FILE                     one file of the newest release, once it is seen to be ours
 release.py served PRODUCT                            the same reading, of what GitHub gives everybody now
 """
 import datetime, hashlib, json, os, pathlib, re, subprocess, sys, tempfile, time, urllib.error, urllib.request, zipfile
 
 HERE = pathlib.Path(__file__).resolve().parent
-KEYS = HERE / "keys.txt"
+# a trial has keys of its own, beside the ones of our releases
+KEYS = pathlib.Path(os.environ.get("CELESTE_TRIAL_KEYS", HERE / "keys.txt"))
 VAULT = pathlib.Path(os.environ.get("CELESTE_KEYS", pathlib.Path.home() / "celeste-cles"))
 MAIN, SPARE = "release.key", "release-spare.key"
 LIST, SIGNATURE = "celeste.json", "celeste.json.sig"
@@ -212,6 +214,15 @@ def served(product):
     return now
 
 
+def get(product, name, to):
+    now = served_list(product)
+    need(now, "the newest release on GitHub is not signed")
+    entry = next(f for f in now[0]["files"] if f["name"] == name)
+    data = fetch(f"https://github.com/{PRODUCTS[product][0]}/releases/download/v{now[0]['version']}/{name}")
+    need(len(data) == entry["size"] and digest(data) == entry["sha256"], f"{name} is not the one that was signed")
+    pathlib.Path(to).write_bytes(data)
+
+
 def github(*words):
     return subprocess.run(["gh", *map(str, words)], capture_output=True, text=True, check=True).stdout.strip()
 
@@ -231,6 +242,7 @@ def follows(held, rank, before):
 
 
 def publish(product, version, folder, private, send):
+    need("CELESTE_TRIAL_KEYS" not in os.environ, "the keys of a trial sign no release")
     repository, title, _ = PRODUCTS[product]
     look_at_files(product, version, folder)
     write_list(product, version, folder, private)
@@ -275,6 +287,8 @@ def main(words):
             print(f"{product} {held['version']}, signed by key {rank + 1}")
         case ["publish", product, version, folder]:
             publish(product, version, pathlib.Path(folder), private, send)
+        case ["get", product, name, to]:
+            get(product, name, to)
         case ["served", product]:
             held, rank = served(product)
             print(f"{product} {held['version']} of {held['date']}, signed by key {rank + 1}, {len(held['files'])} files")
