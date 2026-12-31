@@ -24,6 +24,7 @@ android {
         buildConfigField("boolean", "GIT_LOCAL_COMMITS", "${hasLocalCommits()}")
         buildConfigField("boolean", "GIT_LOCAL_CHANGES", "${hasLocalChanges()}")
 
+        buildConfigField("int", "MODULE", "${moduleVersion()}")
         for ((name, words) in linkWords()) buildConfigField("String[]", name, words)
         for ((name, value) in firebaseWords()) buildConfigField("String", name, "\"$value\"")
 
@@ -199,3 +200,7 @@ fun linkWords(): Map<String, String> {
     val held = groovy.json.JsonSlurper().parse(rootProject.file("../links/links.json")) as Map<*, *>
     return mapOf("LINKS_IN_APP" to "app", "LINK_PAGES" to "pages").mapValues { (_, key) -> (held[key] as List<*>).joinToString(",", "{", "}") { "\"$it\"" } }
 }
+
+// the versionCode of the CelesteXposed that goes out with this installer: an older one is not put in the app
+fun moduleVersion(): Int =
+    Regex("""versionCode = (\d+)""").find(rootProject.file("../CelesteXposed/app/build.gradle.kts").readText())!!.groupValues[1].toInt()

@@ -5,6 +5,9 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RELEASE="$ROOT/release"
 mkdir -p "$RELEASE"
 
+# the list of what opens in the app, against the web client and the server when they are on this computer
+if [ -d "${UG2_CLIENT:-$HOME/sources/ug2-client}" ] && [ -d "${UNDERGROUND:-$HOME/underground}" ]; then python3 "$ROOT/links/check.py"; else echo "links/links.json was not held against the site"; fi
+
 cd "$ROOT/rain-src"
 bun install
 bun run build

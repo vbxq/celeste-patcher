@@ -2,6 +2,7 @@ package gg.celeste.manager.installer.util
 
 import com.android.apksig.ApkVerifier
 import com.android.apksig.apk.ApkUtils
+import gg.celeste.manager.BuildConfig
 import java.io.File
 import java.nio.ByteBuffer
 import java.security.MessageDigest
@@ -22,8 +23,7 @@ object DiscordFile {
 
 /** The module comes from our newest release, or from an earlier installation: it has to be ours, and not from before this installer */
 object ModuleFile {
-    // the versionCode of the CelesteXposed this installer goes out with
-    const val OLDEST = 1700
+    const val OLDEST = BuildConfig.MODULE
 
     fun check(apk: File, installer: File) {
         val signers = ApkFile.signers(apk)

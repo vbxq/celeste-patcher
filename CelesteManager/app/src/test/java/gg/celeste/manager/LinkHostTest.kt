@@ -35,12 +35,28 @@ class LinkHostTest {
     @Test
     fun anInvitationIsKnownByItsCodeAndAServersOwnAddressIsAskedOf() {
         for (code in listOf("Zf3kQm9P", "abcdefg2", "aBcdefgh")) assertEquals(code, Place.APP, place(code))
-        for (word in listOf("fun", "my-server", "careers", "download2", "abcdefgh")) assertEquals(word, Place.MAYBE_A_SERVER, place(word))
+        for (word in listOf("fun", "my-server", "newest-page", "download2", "abcdefgh")) assertEquals(word, Place.MAYBE_A_SERVER, place(word))
     }
 
     @Test
     fun whatNobodyKnowsGoesToTheBrowser() {
         for (path in listOf("", "some/page", "a.page", "x", "a_word", "a-word-longer-than-any-server-may-take", "invite", "channels", "%20")) assertEquals(path, Place.BROWSER, place(path))
         assertEquals(Place.BROWSER, LinkActivity.LINKS.place(emptyList()))
+    }
+
+    @Test
+    fun aQuestionThatIsNotAnsweredInTimeOrFailsIsNoClearNo() {
+        assertEquals(true, LinkActivity.trueWithin(5000) { true })
+        assertEquals(false, LinkActivity.trueWithin(5000) { false })
+        assertEquals(false, LinkActivity.trueWithin(5000) { throw SecurityException("no network allowed") })
+        val since = System.nanoTime()
+        assertEquals(false, LinkActivity.trueWithin(200) { Thread.sleep(6000); true })
+        assertEquals("one limit for the whole question", true, System.nanoTime() - since < 3_000_000_000)
+    }
+
+    @Test
+    fun onlyOurOwnAddressesAreTaken() {
+        for ((scheme, host) in listOf("https" to "celeste.gg", "HTTPS" to "Celeste.gg", "https" to "alpha.celeste.gg")) assertEquals(true, LinkActivity.ours(scheme, host))
+        for ((scheme, host) in listOf("file" to "celeste.gg", "http" to "celeste.gg", "https" to "celeste.gg.example.com", "https" to "example.com", "https" to null, null to "celeste.gg")) assertEquals(false, LinkActivity.ours(scheme, host))
     }
 }

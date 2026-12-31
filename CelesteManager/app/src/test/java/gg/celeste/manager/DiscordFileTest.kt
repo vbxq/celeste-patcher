@@ -64,4 +64,12 @@ class DiscordFileTest {
         val foreign = assertThrows(IllegalStateException::class.java) { ModuleFile.check(apk, File(old!!)) }
         assertTrue(foreign.message, "not signed as the installer" in foreign.message!!)
     }
+
+    @Test
+    fun theModuleOfTheReleaseBeforeIsRefused() {
+        val last = System.getenv("LAST_MODULE")
+        assumeTrue("LAST_MODULE is not set", last != null)
+        val refusal = assertThrows(IllegalStateException::class.java) { ModuleFile.check(File(last!!), File(last)) }
+        assertTrue(refusal.message, "this installer needs" in refusal.message!!)
+    }
 }

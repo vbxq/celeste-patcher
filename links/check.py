@@ -28,6 +28,8 @@ def served():
     yield "the application's own pages", found("SPA_ROUTE_SEGMENTS", table(routes, "SPA_ROUTE_SEGMENTS"), 50)
     yield "the web client's own pages", found("OWN_PAGES", table(routes, "OWN_PAGES"), 10)
     outer = routes[routes.index('.route("/", get'):]
+    ours = [line for line in (CLIENT / "src/server/pages.txt").read_text().splitlines() if not line.startswith("#")]
+    yield "the addresses of the site, those to come too", found("pages.txt", ours, 100)
     yield "the web client's roads", found("routes.rs", (m.split("/")[1] for m in re.findall(r'\.(?:route|nest)\(\s*"(/[^"]*)"', outer)), 15)
     yield "what the front page may not take", found("front.rs", table((CLIENT / "src/server/front.rs").read_text(), "TAKEN"), 5)
     entrance = (SERVER / "deploy/nginx/celeste.conf").read_text().split("alpha-client.celeste.gg")[0]

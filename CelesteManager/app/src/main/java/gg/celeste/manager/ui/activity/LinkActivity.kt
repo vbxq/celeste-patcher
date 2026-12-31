@@ -10,9 +10,12 @@ import gg.celeste.links.Links
 import gg.celeste.manager.BuildConfig
 import gg.celeste.manager.domain.manager.PreferenceManager
 import org.koin.android.ext.android.inject
-import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.FutureTask
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import kotlin.concurrent.thread
 
 /**
@@ -24,13 +27,14 @@ class LinkActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val uri = intent?.data ?: return finish()
+        val uri = intent?.data?.takeIf { ours(it.scheme, it.host) } ?: return finish()
         when (LINKS.place(uri.pathSegments)) {
             Links.Place.APP -> toApp(uri)
             Links.Place.BROWSER -> toBrowser(uri)
             Links.Place.MAYBE_A_SERVER -> thread(name = "celeste-link") {
-                val gone = isNoServer(uri.lastPathSegment.orEmpty())
-                runOnUiThread { if (!isFinishing) if (gone) toBrowser(uri) else toApp(uri) }
+                // only a clear no sends the link to the browser: without an answer it is an invitation, as the app says better than a page
+                val gone = trueWithin(PATIENCE_MS) { isNoServer(uri.lastPathSegment.orEmpty()) }
+                runOnUiThread { if (!isFinishing && !isDestroyed) if (gone) toBrowser(uri) else toApp(uri) }
             }
         }
     }
@@ -58,22 +62,34 @@ class LinkActivity : Activity() {
         finish()
     }
 
-    /** only a clear no sends the link to the browser: without an answer it is an invitation, as the app says better than a page */
-    private fun isNoServer(word: String): Boolean = try {
+    private fun isNoServer(word: String): Boolean {
         val asked = URL("https://$HOST/api/v9/invites/${Uri.encode(word)}").openConnection() as HttpURLConnection
-        asked.connectTimeout = PATIENCE_MS
-        asked.readTimeout = PATIENCE_MS
-        try { asked.responseCode == HttpURLConnection.HTTP_NOT_FOUND } finally { asked.disconnect() }
-    } catch (e: IOException) {
-        Log.i(TAG, "celeste.gg did not say whether this is an invitation: ${e.message}")
-        false
+        asked.connectTimeout = PATIENCE_MS.toInt()
+        asked.readTimeout = PATIENCE_MS.toInt()
+        return try { asked.responseCode == HttpURLConnection.HTTP_NOT_FOUND } finally { asked.disconnect() }
     }
 
     companion object {
         private const val TAG = "CelesteLinks"
         private const val HOST = "celeste.gg"
-        private const val PATIENCE_MS = 1500
+        private const val PATIENCE_MS = 1500L
 
         val LINKS = Links(BuildConfig.LINKS_IN_APP, BuildConfig.LINK_PAGES)
+
+        /** another application may name this activity with any address */
+        fun ours(scheme: String?, host: String?) = scheme.equals("https", true) && host?.lowercase() in setOf(HOST, "alpha.$HOST")
+
+        /** what [ask] says, false when it fails or has not said it in [ms], the search of the name and every address tried included */
+        fun trueWithin(ms: Long, ask: () -> Boolean): Boolean {
+            val answer = FutureTask(ask)
+            thread(name = "celeste-link-question", isDaemon = true) { answer.run() }
+            return try {
+                answer.get(ms, TimeUnit.MILLISECONDS)
+            } catch (e: TimeoutException) {
+                false
+            } catch (e: ExecutionException) {
+                false
+            }
+        }
     }
 }
