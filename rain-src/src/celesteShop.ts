@@ -1,9 +1,9 @@
-import { after, before, instead } from "@api/patcher";
+import { after, instead } from "@api/patcher";
 import { showToast } from "@api/ui/toasts";
 import { Strings } from "@i18n";
 import { logger } from "@lib/utils/logger";
 import { createSimpleFilter } from "@metro/factories";
-import { byTypeDisplayName } from "@metro/filters";
+import { byTypeName } from "@metro/filters";
 import { createLazyModule } from "@metro/lazy";
 
 import { whenThere } from "./celesteLinks";
@@ -18,7 +18,7 @@ const WINDOWS = ["launchPremiumPlanSelect", "openGiftModal"].map(name =>
     [name, createLazyModule(createSimpleFilter(m => typeof m?.[name] === "function", `celeste.${name}`))] as const);
 const Settings = createLazyModule(createSimpleFilter(m => typeof m?.toSettingListItems === "function", "celeste.settingsRows"));
 const SEARCHED = ["toSettingListItems", "getScoredSettingListSearchResultItems"];
-const Inputs = ["ChatInputActions", "ChatInputRightActions"].map(name => [name, createLazyModule(byTypeDisplayName(name))] as const);
+const PresentOrThread = createLazyModule(byTypeName("ChatInputActionButtonGiftOrThread"));
 
 const hasPresents = (row: any) => row?.setting === "PREMIUM_GIFTING";
 
@@ -36,11 +36,11 @@ export default function patchCelesteShop() {
         }
         logger.log("Celeste: the presents have no row in the settings");
     });
-    for (const [name, module] of Inputs) {
-        whenThere(module, name, input => undo.push(before("render", input.type, ([props]: any[]) => {
-            if (props) props.shouldShowGiftButton = false;
-        })));
-    }
+    // beside the box one writes in: a present, or what begins a thread
+    whenThere(PresentOrThread, "the button of a present", button => undo.push(instead("type", button, (args: any[], drawn: any) => {
+        const tree = drawn(...args);
+        return args[0]?.shouldShowThread ? tree : null;
+    })));
     // nothing is sold by google here: the app hid every collection that google's store does not know, which is all of them
     whenThere(GoogleBilling, "google's billing", mod => {
         undo.push(instead("isGooglePlayBillingSupported", mod, () => false));
