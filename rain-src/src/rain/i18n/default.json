@@ -157,5 +157,6 @@
     "RELOAD_APP": "Reload the app",
     "CODEBERG": "Codeberg",
     "PLUGIN__CORE_BADGES": "Badges",
-    "PLUGIN__CORE_BADGES_DESC": "Badges"
+    "PLUGIN__CORE_BADGES_DESC": "Badges",
+    "NOTHING_BOUGHT_HERE": "Nothing is bought in the app"
 }

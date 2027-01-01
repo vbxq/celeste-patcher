@@ -1,6 +1,9 @@
-import { after, instead } from "@api/patcher";
+import { after, before, instead } from "@api/patcher";
+import { showToast } from "@api/ui/toasts";
+import { Strings } from "@i18n";
 import { logger } from "@lib/utils/logger";
 import { createSimpleFilter } from "@metro/factories";
+import { byTypeDisplayName } from "@metro/filters";
 import { createLazyModule } from "@metro/lazy";
 
 import { whenThere } from "./celesteLinks";
@@ -10,8 +13,34 @@ const GoogleBilling = createLazyModule(createSimpleFilter(m => typeof m?.isGoogl
 const isCollection = (c: any) => typeof c?.fromStorefrontCollectionRecord === "function" && typeof c.fromServer === "function";
 const Collections = createLazyModule(createSimpleFilter(m => isCollection(m) || isCollection(m?.default), "celeste.shopCollections"));
 
+// the two windows with prices: the plans of Premium and of Boosts, and the presents
+const WINDOWS = ["launchPremiumPlanSelect", "openGiftModal"].map(name =>
+    [name, createLazyModule(createSimpleFilter(m => typeof m?.[name] === "function", `celeste.${name}`))] as const);
+const Settings = createLazyModule(createSimpleFilter(m => typeof m?.toSettingListItems === "function", "celeste.settingsRows"));
+const SEARCHED = ["toSettingListItems", "getScoredSettingListSearchResultItems"];
+const Inputs = ["ChatInputActions", "ChatInputRightActions"].map(name => [name, createLazyModule(byTypeDisplayName(name))] as const);
+
+const hasPresents = (row: any) => row?.setting === "PREMIUM_GIFTING";
+
 export default function patchCelesteShop() {
     const undo: (() => unknown)[] = [];
+    for (const [name, module] of WINDOWS) {
+        whenThere(module, name, mod => {
+            undo.push(instead(name, mod, () => showToast(Strings.NOTHING_BOUGHT_HERE)));
+            logger.log(`Celeste: ${name} opens nothing that is sold`);
+        });
+    }
+    whenThere(Settings, "the rows of the settings", mod => {
+        for (const key of SEARCHED) {
+            if (typeof mod[key] === "function") undo.push(after(key, mod, (_: any[], rows: any) => Array.isArray(rows) && rows.some(hasPresents) ? rows.filter(row => !hasPresents(row)) : rows));
+        }
+        logger.log("Celeste: the presents have no row in the settings");
+    });
+    for (const [name, module] of Inputs) {
+        whenThere(module, name, input => undo.push(before("render", input.type, ([props]: any[]) => {
+            if (props) props.shouldShowGiftButton = false;
+        })));
+    }
     // nothing is sold by google here: the app hid every collection that google's store does not know, which is all of them
     whenThere(GoogleBilling, "google's billing", mod => {
         undo.push(instead("isGooglePlayBillingSupported", mod, () => false));

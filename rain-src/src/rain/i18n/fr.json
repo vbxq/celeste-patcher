@@ -81,5 +81,6 @@
     "UNAPPLY": "Retirer",
     "UNINSTALL": "Désinstaller",
     "UNKNOWN_AUTHOR": "Inconnu",
-    "VERSIONS": "Versions"
+    "VERSIONS": "Versions",
+    "NOTHING_BOUGHT_HERE": "Rien ne s'achète dans l'application"
 }
