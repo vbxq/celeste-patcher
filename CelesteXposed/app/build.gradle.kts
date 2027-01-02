@@ -13,7 +13,7 @@ android {
         applicationId = "gg.celeste.xposed"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1721
+        versionCode = 1722
         versionName = "1.7.2"
 
         buildConfigField("String[]", "KEYS", releaseKeys())

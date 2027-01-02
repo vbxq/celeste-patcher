@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { ours } from "../src/celesteAddresses";
+import { ours, renameAddresses } from "../src/celesteAddresses";
 import giveOurNames from "../src/celesteEnvironment";
 
 // the two first modules of the app (359.24): each fills its table only when it finds none
@@ -50,6 +50,23 @@ test("the pages of Discord's own site lead to ours", () => {
     expect(ours("//celeste.gg/terms")).toBe("https://celeste.gg/terms");
     expect(ours("//celeste.gg/safety")).toBe("https://celeste.gg/help");
     for (const page of ["acknowledgements", "stages", "snowsgiving"]) expect(ours(`//discord.com/${page}`)).toBe("https://celeste.gg/help");
+});
+
+test("the constants of the app that name a site of Discord name ours, and the others stay", () => {
+    const held = {
+        APPEALS: "https://dis.gd/appeal", DOCS: "https://docs.discord.com/partners/commerce/overview", CDN: "https://cdn.discordapp.com/quests/", NUMBER: 3, WORDS: "see https://dis.gd/appeal",
+        Links: { CONTACT_US: "https://dis.gd/contact", STATUS: "https://discordstatus.com", EMAIL_SUPPORT: "mailto:support@discord.com", EMAIL_LAW_ENFORCEMENT: "mailto:lawenforcement@discord.com", PLAYSTATION: "https://discord.com/connections/playstation/link" },
+        MarketingURLs: { TERMS: "//discord.com/terms" },
+    };
+    const before = structuredClone(held);
+    renameAddresses(held, "celeste.gg", "modules/messages/Message.tsx");
+    expect(held).toEqual(before);
+    renameAddresses(held, "celeste.gg", "Constants.tsx");
+    expect(held).toEqual({
+        ...before, APPEALS: "https://celeste.gg/help", DOCS: "https://celeste.gg/developers",
+        Links: { ...before.Links, CONTACT_US: "https://celeste.gg/help", STATUS: "https://status.celeste.gg", EMAIL_SUPPORT: "mailto:contact@celeste.gg", EMAIL_LAW_ENFORCEMENT: "mailto:legal@celeste.gg" },
+        MarketingURLs: { TERMS: "https://celeste.gg/terms" },
+    });
 });
 
 test("the app still fills the rest, and an environment already filled takes our names too", () => {

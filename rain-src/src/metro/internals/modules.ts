@@ -182,7 +182,7 @@ function onModuleRequire(moduleExports: any, id: Metro.ModuleID) {
         if (moduleExports?.default && typeof moduleExports.default === "object") {
             _rewrite(moduleExports.default);
         }
-        renameAddresses(moduleExports, _site);
+        renameAddresses(moduleExports, _site, metroModules[Number(id)]?.__filePath);
     } catch {}
 
     const subs = moduleSubscriptions.get(Number(id));
