@@ -14,9 +14,10 @@ export function ours(address: string, site = "celeste.gg"): string {
         case "privacy": return at("/privacy");
         case "guidelines": return at("/guidelines");
         case "developers": return at("/developers");
-        case "accessibility": case "blog": case "branding": case "careers": case "category": case "community": case "company":
+        case "download": return at("/download");
+        case "accessibility": case "acknowledgements": case "blog": case "branding": case "careers": case "category": case "community": case "company":
         case "creator-portal": case "creators": case "feature": case "moderation": case "newsroom": case "partners":
-        case "safety": case "safety-wellbeing": case "safetycenter": case "servershop": case "streamkit":
+        case "safety": case "safety-wellbeing": case "safetycenter": case "servershop": case "snowsgiving": case "stages": case "streamkit":
             return at("/help");
     }
     return address;
@@ -43,10 +44,4 @@ export function renameAddresses(exports: any, site: string) {
             };
         }
     }
-}
-
-/** the picture `mp:` names in an activity is a path of our media host; the app puts Discord's before it, and there nobody has it */
-export function pictureOfActivity(asset: unknown, made: unknown) {
-    if (typeof asset !== "string" || !asset.startsWith("mp:") || typeof made !== "string") return made;
-    return made.replace(/^https?:\/\/media\.discordapp\.net(?=\/)/, "https://media.celeste.gg");
 }

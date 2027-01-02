@@ -1,4 +1,7 @@
 import type { Metro } from "@metro/types";
+
+import giveOurNames from "./celesteEnvironment";
+
 const { instead } = require("sublimation");
 
 // @ts-ignore - window is defined later in the bundle, so we assign it early
@@ -6,6 +9,9 @@ globalThis.window = globalThis;
 
 async function initializeRain() {
     try {
+        // the loader says which name answers; one that does not say it (1.0.14 and before) only knows the former
+        giveOurNames(globalThis, (globalThis as any).__PYON_LOADER__?.site ?? "alpha.celeste.gg");
+
         // Make 'freeze' and 'seal' do nothing
         Object.freeze = Object.seal = Object;
 

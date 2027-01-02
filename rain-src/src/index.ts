@@ -5,7 +5,6 @@ import { initThemeReload, patchLogHook } from "./api/debug";
 import { injectFluxInterceptor } from "./api/flux";
 import { patchJsx } from "./api/react/jsx";
 import * as lib from "./lib";
-import patchCelesteActivities from "./celesteActivities";
 import patchDaveDowngrade from "./celesteDave";
 import patchCelesteLinks from "./celesteLinks";
 import tellNoScreenShare from "./celesteScreenShare";
@@ -20,7 +19,6 @@ export default async () => {
         tellNoScreenShare(),
         patchCelesteLinks(),
         patchCelesteShop(),
-        patchCelesteActivities(),
         keepWelcomePage(),
         patchLogHook(),
         patchJsx(),
