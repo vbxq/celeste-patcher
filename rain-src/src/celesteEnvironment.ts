@@ -6,6 +6,8 @@ export function named(site: string): Record<string, string> {
         WEBAPP_ENDPOINT: `//${site}`,
         ASSET_ENDPOINT: `//${site}`,
         WIDGET_ENDPOINT: `//${site}/widget`,
+        DEVELOPERS_ENDPOINT: `//${site}`,
+        MARKETING_ENDPOINT: `//${site}`,
         INVITE_HOST: site,
         GUILD_TEMPLATE_HOST: `${site}/template`,
         GIFT_CODE_HOST: `${site}/gift`,

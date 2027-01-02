@@ -9,7 +9,7 @@ function appStarts(window: any) {
     if (env.API_VERSION == null && env.API_ENDPOINT == null && env.CDN_HOST == null) Object.assign(env, {
         API_ENDPOINT: "//discord.com/api", API_VERSION: 9, GATEWAY_ENDPOINT: "wss://gateway.discord.gg", WEBAPP_ENDPOINT: "//discord.com", CDN_HOST: "cdn.discordapp.com",
         ASSET_ENDPOINT: "//discord.com", MEDIA_PROXY_ENDPOINT: "//media.discordapp.net", WIDGET_ENDPOINT: "//discord.com/widget", INVITE_HOST: "discord.gg",
-        GUILD_TEMPLATE_HOST: "discord.new", GIFT_CODE_HOST: "discord.gift", MARKETING_ENDPOINT: "//discord.com",
+        GUILD_TEMPLATE_HOST: "discord.new", GIFT_CODE_HOST: "discord.gift", MARKETING_ENDPOINT: "//discord.com", DEVELOPERS_ENDPOINT: "//discord.com",
     });
     window.location ??= { protocol: "https:", host: "discord.com" };
     return window;
@@ -30,6 +30,8 @@ const MADE: [string, (w: any) => string, string][] = [
     ["a quest", w => `${at(w)}/quests/1`, "https://celeste.gg/quests/1"],
     ["a check of a call's encryption", w => `${at(w)}/feature/dave-protocol-verification?userId=1`, "https://celeste.gg/feature/dave-protocol-verification?userId=1"],
     ["an article of the shop", w => `https:${w.GLOBAL_ENV.WEBAPP_ENDPOINT}/shop#itemSkuId=1`, "https://celeste.gg/shop#itemSkuId=1"],
+    ["the developers' pages, with the sign-in passed on", w => `https:${w.GLOBAL_ENV.DEVELOPERS_ENDPOINT}/developers/handoff`, "https://celeste.gg/developers/handoff"],
+    ["a server in the developers' pages", w => `https:${w.GLOBAL_ENV.MARKETING_ENDPOINT}/developers/servers/1`, "https://celeste.gg/developers/servers/1"],
     ["the add friend message", w => `https:${w.GLOBAL_ENV.WEBAPP_ENDPOINT}`, "https://celeste.gg"],
     ["somebody's picture", w => `https://${w.GLOBAL_ENV.CDN_HOST}/avatars/1/a.webp?size=128`, "https://cdn.celeste.gg/avatars/1/a.webp?size=128"],
     ["the picture a program gives to an activity", w => new URL("external/12c0/https/i.ytimg.com/vi/a/hq720.jpg?ex=6b&is=6a&hm=89", w.location.protocol + w.GLOBAL_ENV.MEDIA_PROXY_ENDPOINT).toString(),
@@ -45,6 +47,8 @@ for (const [what, make, address] of MADE) test(`${what} has our name`, () => {
 
 test("the pages of Discord's own site lead to ours", () => {
     expect(ours("//discord.com/download")).toBe("https://celeste.gg/download");
+    expect(ours("//celeste.gg/terms")).toBe("https://celeste.gg/terms");
+    expect(ours("//celeste.gg/safety")).toBe("https://celeste.gg/help");
     for (const page of ["acknowledgements", "stages", "snowsgiving"]) expect(ours(`//discord.com/${page}`)).toBe("https://celeste.gg/help");
 });
 
