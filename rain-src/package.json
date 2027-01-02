@@ -8,6 +8,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "serve": "node scripts/serve.mjs",
+    "test": "bun test tests",
     "lint": "eslint ./src --fix"
   },
   "license": "BSD-3-Clause",

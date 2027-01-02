@@ -44,3 +44,9 @@ export function renameAddresses(exports: any, site: string) {
         }
     }
 }
+
+/** the picture `mp:` names in an activity is a path of our media host; the app puts Discord's before it, and there nobody has it */
+export function pictureOfActivity(asset: unknown, made: unknown) {
+    if (typeof asset !== "string" || !asset.startsWith("mp:") || typeof made !== "string") return made;
+    return made.replace(/^https?:\/\/media\.discordapp\.net(?=\/)/, "https://media.celeste.gg");
+}
